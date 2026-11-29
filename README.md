@@ -4,6 +4,8 @@ The official catalogue of plugins, widgets and blueprints for [Reeve](https://gi
 Reeve fetches [`index.json`](index.json) from this repository and shows the listed resources in its
 marketplaces, without polling every repository that publishes them.
 
+Documentation and the product overview: [reeve-iot.dev](https://reeve-iot.dev).
+
 ## How Reeve uses it
 
 Every Reeve installation reads
