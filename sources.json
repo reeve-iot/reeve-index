@@ -1,0 +1,109 @@
+{
+  "publisher": {
+    "name": "reeve",
+    "publicKeyEd25519": "cBRVRW8USjsP1GEff8x7fynepDJlyamt4Y05VY2//I8=",
+    "signedBy": "reeve"
+  },
+  "plugins": [
+    {
+      "id": "bluetooth",
+      "repository": "ghcr.io/reeve-iot/reeve-plugin-bt"
+    },
+    {
+      "id": "cast",
+      "repository": "ghcr.io/reeve-iot/reeve-common-plugins/cast"
+    },
+    {
+      "id": "discord-webhook",
+      "repository": "ghcr.io/reeve-iot/reeve-common-plugins/discord-webhook"
+    },
+    {
+      "id": "discovery-host",
+      "repository": "ghcr.io/reeve-iot/reeve-plugin-discovery-host"
+    },
+    {
+      "id": "dlna",
+      "repository": "ghcr.io/reeve-iot/reeve-common-plugins/dlna"
+    },
+    {
+      "id": "esphome",
+      "repository": "ghcr.io/reeve-iot/reeve-common-plugins/esphome"
+    },
+    {
+      "id": "frigate-events",
+      "repository": "ghcr.io/reeve-iot/reeve-common-plugins/frigate-events"
+    },
+    {
+      "id": "ha-mqtt-discovery",
+      "repository": "ghcr.io/reeve-iot/reeve-common-plugins/ha-mqtt-discovery"
+    },
+    {
+      "id": "matter",
+      "repository": "ghcr.io/reeve-iot/reeve-plugin-matter"
+    },
+    {
+      "id": "midea-ac",
+      "repository": "ghcr.io/reeve-iot/reeve-common-plugins/midea-ac"
+    },
+    {
+      "id": "notifications",
+      "repository": "ghcr.io/reeve-iot/reeve-common-plugins/notifications"
+    },
+    {
+      "id": "ntfy",
+      "repository": "ghcr.io/reeve-iot/reeve-common-plugins/ntfy"
+    },
+    {
+      "id": "nut",
+      "repository": "ghcr.io/reeve-iot/reeve-common-plugins/nut"
+    },
+    {
+      "id": "rtsp-camera",
+      "repository": "ghcr.io/reeve-iot/reeve-common-plugins/rtsp-camera"
+    },
+    {
+      "id": "unifi",
+      "repository": "ghcr.io/reeve-iot/reeve-common-plugins/unifi"
+    },
+    {
+      "id": "virtual-devices",
+      "repository": "ghcr.io/reeve-iot/reeve-plugin-virtual-devices"
+    },
+    {
+      "id": "zigbee2mqtt",
+      "repository": "ghcr.io/reeve-iot/reeve-common-plugins/zigbee2mqtt"
+    }
+  ],
+  "widgets": [
+    {
+      "id": "climate-comfort",
+      "repository": "ghcr.io/reeve-iot/reeve-widgets/climate-comfort"
+    },
+    {
+      "id": "covers-blinds",
+      "repository": "ghcr.io/reeve-iot/reeve-widgets/covers-blinds"
+    },
+    {
+      "id": "energy-monitor",
+      "repository": "ghcr.io/reeve-iot/reeve-widgets/energy-monitor"
+    },
+    {
+      "id": "light-group",
+      "repository": "ghcr.io/reeve-iot/reeve-widgets/light-group"
+    },
+    {
+      "id": "media-remote",
+      "repository": "ghcr.io/reeve-iot/reeve-widgets/media-remote"
+    },
+    {
+      "id": "safety-board",
+      "repository": "ghcr.io/reeve-iot/reeve-widgets/safety-board"
+    }
+  ],
+  "blueprints": [
+    {
+      "repo": "https://github.com/reeve-iot/reeve-blueprints",
+      "ref": "main"
+    }
+  ]
+}

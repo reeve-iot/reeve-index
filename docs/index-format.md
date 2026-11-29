@@ -1,0 +1,131 @@
+# Index format
+
+This page describes `sources.json`, how the builder resolves it, and the `index.json` it writes.
+
+## sources.json
+
+```json
+{
+  "publisher": {
+    "name": "reeve",
+    "publicKeyEd25519": "cBRVRW8USjsP1GEff8x7fynepDJlyamt4Y05VY2//I8=",
+    "signedBy": "reeve"
+  },
+  "plugins": [
+    { "id": "bluetooth", "repository": "ghcr.io/reeve-iot/reeve-plugin-bt" }
+  ],
+  "widgets": [
+    { "id": "energy-monitor", "repository": "ghcr.io/reeve-iot/reeve-widgets/energy-monitor" }
+  ],
+  "blueprints": [
+    { "repo": "https://github.com/reeve-iot/reeve-blueprints", "ref": "main" }
+  ]
+}
+```
+
+| Key | Meaning |
+|---|---|
+| `publisher` | Optional. The key Reeve offers the operator as a candidate for the plugin repositories this index creates. `publicKeyEd25519` is required: base64 of a 32-byte Ed25519 public key. `name` and `signedBy` are optional, at most 200 characters each |
+| `plugins` | Plugins published as OCI artifacts. Each item has exactly `id` and `repository` |
+| `widgets` | Widgets published as OCI artifacts, one repository per widget. Each item has exactly `id` and `repository` |
+| `blueprints` | Blueprint repositories. Each item has `repo` and an optional `ref` (branch, default `main`) |
+
+An `id` starts with a lower-case letter or digit and uses lower-case letters, digits, `.`, `_` and `-`, at most
+200 characters. `repository` is the full package path on `ghcr.io`, without a tag or digest, for example
+`ghcr.io/reeve-iot/reeve-plugin-bt`, at most 200 characters. `ghcr.io` is the only OCI registry a default Reeve
+installation allows. `repo` is the repository URL, `https://github.com/<owner>/<name>`. Any other key is an error,
+including one inside `publisher`.
+
+## How the builder resolves a source
+
+Plugins and widgets:
+
+1. List the repository's tags on `ghcr.io`, anonymously.
+2. Take the highest tag of the form `X.Y.Z`, compared by number, so `1.10.0` is newer than `1.9.0`. Tags such as
+   `latest`, `v1.2.3`, `01.2.0` or `1.2.3-rc.1` are ignored.
+3. Fetch that tag's manifest and record the sha256 of the manifest bytes as the digest. The manifest must be a
+   single image manifest, not an image index, with the config media type
+   `application/vnd.reeve.plugin.config.v1+json` for a plugin or `application/vnd.reeve.widget.config.v1+json`
+   for a widget.
+
+Blueprints: fetch `https://raw.githubusercontent.com/<owner>/<name>/<ref>/reeve-blueprints.json` and emit one entry
+per blueprint it lists.
+
+## index.json
+
+```json
+{
+  "schemaVersion": 1,
+  "publisher": {
+    "name": "reeve",
+    "publicKeyEd25519": "cBRVRW8USjsP1GEff8x7fynepDJlyamt4Y05VY2//I8=",
+    "signedBy": "reeve"
+  },
+  "entries": [
+    {
+      "type": "blueprint",
+      "id": "close-cover",
+      "source": "raw",
+      "repo": "https://github.com/reeve-iot/reeve-blueprints",
+      "ref": "main",
+      "version": "1.0.0",
+      "digest": "sha256:<hex>"
+    },
+    {
+      "type": "plugin",
+      "id": "bluetooth",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-plugin-bt:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:<hex>"
+    }
+  ]
+}
+```
+
+`publisher` appears only when `sources.json` declares it. Entries are sorted by `type`, then `id`. The file has no
+timestamp, so an unchanged input gives an identical file.
+
+| Field | Plugin and widget | Blueprint |
+|---|---|---|
+| `type` | `plugin` or `widget` | `blueprint` |
+| `id` | The `id` from `sources.json` | The blueprint id from `reeve-blueprints.json` |
+| `source` | `oci` | `raw` |
+| `ref` | `<repository>:<version>` | The branch |
+| `repo` | Not present | The repository URL from `sources.json` |
+| `version` | The newest `X.Y.Z` tag | The blueprint's `version` |
+| `digest` | sha256 of the tag's manifest | The blueprint's `checksum` |
+
+What Reeve does with an entry:
+
+- A plugin or widget `version` is the newest version Reeve offers. Reeve shows no newer tag. A widget is installed
+  at exactly this version.
+- Reeve hashes the manifest it receives for the listed version and refuses that version when the hash differs from
+  `digest`.
+- For blueprints Reeve reads the catalogue from `repo` at branch `ref`. It checks each blueprint against the
+  checksum in that catalogue, not against the index.
+- The `publisher` key verifies nothing until an operator pins it. Plugin signatures are checked against the keys
+  the installation trusts, which include the official `reeve` key.
+
+## Build errors
+
+The builder resolves every source and reports every problem before it exits. It writes `index.json` only when there
+was none.
+
+| Message | Cause |
+|---|---|
+| `sources.json: unknown key ...`, `... must be an object with exactly 'id' and 'repository'` | A typo or an unsupported field in `sources.json` |
+| `... 'id' must match ...` | The id is longer than 200 characters, does not start with a letter or digit, or has upper-case letters, spaces or other characters outside the allowed set |
+| `... repository must be a ghcr.io/<path> repository without tag or digest` | The artifact is on another registry, or the value is longer than 200 characters or carries a tag, a digest or upper-case letters |
+| `... repo must be https://github.com/<owner>/<name>` | The blueprint repository is not a GitHub URL |
+| `... ref must be a plain branch name` | The blueprint `ref` has spaces, `..` or other characters a branch name cannot have |
+| `plugin <id>: ... HTTP 403` or `HTTP 404` | The package does not exist on `ghcr.io` or is not public |
+| `plugin <id>: ...: no release tag` | The package has no `X.Y.Z` tag yet |
+| `... image index refused` | The tag points at a multi-platform image index instead of a single manifest |
+| `... config mediaType ..., expected ...` | The repository holds something other than a Reeve plugin or widget, for example a container image |
+| `... more than 1000 tags` | The tag list spans several pages |
+| `blueprints <repo>: ... HTTP 404` | The branch or the `reeve-blueprints.json` at the repository root does not exist |
+| `blueprints <repo>: ... blueprints[<n>] needs non-blank id, version and checksum` | The blueprint catalogue is malformed |
+| `duplicate entry <type> <id>` | Two sources give the same id for one type |
+| `sources.json 'publisher' ...` | The publisher block is not an object, has an unknown member, a `name` or `signedBy` over 200 characters, or a key that is missing, not base64 or not 32 bytes |
+| `...: redirect to ... refused` | A registry or GitHub answered with a redirect. The builder does not follow redirects |

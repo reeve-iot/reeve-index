@@ -1,0 +1,59 @@
+name: Refresh
+
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      BRANCH: refresh-index
+      GH_TOKEN: ${{ github.token }}
+      PR_BODY: >-
+        The daily refresh rebuilt `index.json` from `sources.json` and the published artifacts.
+        The tests passed in the same run.
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - run: pip install -r .github/ci-requirements.txt
+      - run: python3 -m pytest tools/test_build_index.py -v
+      - run: python3 tools/build_index.py
+      - name: Open or update the refresh pull request
+        run: |
+          open_pr="$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$GITHUB_REPOSITORY_OWNER:$BRANCH" \
+            --jq '.[0].number // empty')"
+          if git diff --quiet -- index.json; then
+            echo "index.json is up to date."
+            if [ -n "$open_pr" ]; then
+              gh pr close "$open_pr" --delete-branch --comment "index.json on main is already up to date."
+            fi
+            exit 0
+          fi
+          if [ -n "$open_pr" ] && git fetch --quiet origin "$BRANCH" && git diff --quiet FETCH_HEAD -- index.json; then
+            echo "Pull request #$open_pr already has this index.json."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$BRANCH"
+          git commit -m 'Refresh resource index' -- index.json
+          git push --force origin "$BRANCH"
+          if [ -z "$open_pr" ]; then
+            gh pr create --head "$BRANCH" --base main --title 'Refresh resource index' --body "$PR_BODY"
+          fi

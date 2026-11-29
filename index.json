@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "publisher": {
+    "name": "reeve",
+    "publicKeyEd25519": "cBRVRW8USjsP1GEff8x7fynepDJlyamt4Y05VY2//I8=",
+    "signedBy": "reeve"
+  },
+  "entries": [
+    {
+      "type": "blueprint",
+      "id": "close-cover",
+      "source": "raw",
+      "repo": "https://github.com/reeve-iot/reeve-blueprints",
+      "ref": "main",
+      "version": "1.0.0",
+      "digest": "sha256:a5cc127400fd6e54fcb8e5744fa9a3ad2c7cbc7c324e4c4aa275bc4c0acad325"
+    },
+    {
+      "type": "blueprint",
+      "id": "set-fan-power",
+      "source": "raw",
+      "repo": "https://github.com/reeve-iot/reeve-blueprints",
+      "ref": "main",
+      "version": "1.0.0",
+      "digest": "sha256:948d7edd1f3cab6e4a4bce973efc037ec02ac69fad6f06dbda9813db9352e868"
+    },
+    {
+      "type": "blueprint",
+      "id": "set-light-brightness",
+      "source": "raw",
+      "repo": "https://github.com/reeve-iot/reeve-blueprints",
+      "ref": "main",
+      "version": "1.0.0",
+      "digest": "sha256:b023c9c6fadc17ae04ef5528968623118faae75fc7d1f42f788c67084a3f9f62"
+    },
+    {
+      "type": "blueprint",
+      "id": "set-outlet-power",
+      "source": "raw",
+      "repo": "https://github.com/reeve-iot/reeve-blueprints",
+      "ref": "main",
+      "version": "1.0.0",
+      "digest": "sha256:0ee0e242809870738a88a292518e730fd1c68d11d7da94811a87a75c7e8f8de4"
+    },
+    {
+      "type": "blueprint",
+      "id": "set-switch-power",
+      "source": "raw",
+      "repo": "https://github.com/reeve-iot/reeve-blueprints",
+      "ref": "main",
+      "version": "1.0.0",
+      "digest": "sha256:4c60c967ab21e4ccdd597320c5499be7be25a449ca254688e3a9ba508f97ca02"
+    },
+    {
+      "type": "blueprint",
+      "id": "set-thermostat-temperature",
+      "source": "raw",
+      "repo": "https://github.com/reeve-iot/reeve-blueprints",
+      "ref": "main",
+      "version": "1.0.0",
+      "digest": "sha256:5600976e610d97d5c36978fb8cb4e5e142e4f1c79c3a32ee4516241ba300d6fb"
+    },
+    {
+      "type": "blueprint",
+      "id": "turn-light-on",
+      "source": "raw",
+      "repo": "https://github.com/reeve-iot/reeve-blueprints",
+      "ref": "main",
+      "version": "1.0.0",
+      "digest": "sha256:35e3c3d56a4057ed1cbe041e725b8e5c66e60185184359c8bdf185eb54726de1"
+    },
+    {
+      "type": "plugin",
+      "id": "bluetooth",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-plugin-bt:1.0.1",
+      "version": "1.0.1",
+      "digest": "sha256:6ee092c57079b4583df5e99c924834f1f2018ba21ad46f222bad86d902792a31"
+    },
+    {
+      "type": "plugin",
+      "id": "cast",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/cast:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:1ce2e496a645304b42a665b1567e4e0716c85561d8365c554a5cf6a085b48439"
+    },
+    {
+      "type": "plugin",
+      "id": "discord-webhook",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/discord-webhook:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:e92ae2bf4068ea1619acb4e5f9644840677b0e746fd20e75f8af552501631ca6"
+    },
+    {
+      "type": "plugin",
+      "id": "discovery-host",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-plugin-discovery-host:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:427adf55ff8f98adb9e2417ea5abaea160c728b6483e11ef785170ad076d3b3c"
+    },
+    {
+      "type": "plugin",
+      "id": "dlna",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/dlna:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:7187a8280684be20d74986c86dbf2977a6df0180c439b78d52099b95f092ff39"
+    },
+    {
+      "type": "plugin",
+      "id": "esphome",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/esphome:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:97c9beca575c635956fc09b91a49223e41a03fe0ebd014b95801403110f9479b"
+    },
+    {
+      "type": "plugin",
+      "id": "frigate-events",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/frigate-events:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:5ce91fce0e80e396c7a0c6319050db6006cdefc493ba64efbfb48fb620bec254"
+    },
+    {
+      "type": "plugin",
+      "id": "ha-mqtt-discovery",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/ha-mqtt-discovery:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:e613e2cb02f0de5e38dac176d1c2d6d8f6800b98f0fdc37375ef7c5160cb3350"
+    },
+    {
+      "type": "plugin",
+      "id": "matter",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-plugin-matter:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:74005c5485956afc3e8e2480d3755e6159ca1d83c12b2cd4cff30dcaa0919410"
+    },
+    {
+      "type": "plugin",
+      "id": "midea-ac",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/midea-ac:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:4f6913128f48c4f8ef8c765c85c3288fd8d7b0aa3ab8a7ca161efdcf85e3a206"
+    },
+    {
+      "type": "plugin",
+      "id": "notifications",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/notifications:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:e15b87240bd5a01edccedf39af839e5992adc6df08baa13bca6c176c44b3445f"
+    },
+    {
+      "type": "plugin",
+      "id": "ntfy",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/ntfy:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:996604be1cb411448468f2a4832213513655f713334c8fa2f4c123f72e68ebef"
+    },
+    {
+      "type": "plugin",
+      "id": "nut",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/nut:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:9c7022397865c6be9ecc92414c44a16c15a10d78d93348d68b8679861bb05997"
+    },
+    {
+      "type": "plugin",
+      "id": "rtsp-camera",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/rtsp-camera:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:25eec5d623ead729784ef4557d482bb80f599ba627740c8c27499780c6ce2451"
+    },
+    {
+      "type": "plugin",
+      "id": "unifi",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/unifi:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:95e09a1286430f34203747bd95acdad694fa3c4998f5bad8b7eeb70c4777cfa4"
+    },
+    {
+      "type": "plugin",
+      "id": "virtual-devices",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-plugin-virtual-devices:1.0.1",
+      "version": "1.0.1",
+      "digest": "sha256:0beb119ec98fe8ccaade53bdaae0b2b88a18515e5edaf2c9c6140b033f88ef25"
+    },
+    {
+      "type": "plugin",
+      "id": "zigbee2mqtt",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/zigbee2mqtt:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:7a280b1e2aefb4f2a5e46c41fd02fdcdf94978a37d0aab5f100cb4bcb904c2bf"
+    },
+    {
+      "type": "widget",
+      "id": "climate-comfort",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-widgets/climate-comfort:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:f95ebed2118f3eabb7d762c830bbbd6f95db9a423c3c00666007ae737d1c214a"
+    },
+    {
+      "type": "widget",
+      "id": "covers-blinds",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-widgets/covers-blinds:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:4c3785a2a43c22813993f7e110b0ef3173fcfb98686bbe9ca442ace53bfbfd9f"
+    },
+    {
+      "type": "widget",
+      "id": "energy-monitor",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-widgets/energy-monitor:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:a467a78636c89a7604440b779f69c288658652223386fe8d63457c3d98b8c3c0"
+    },
+    {
+      "type": "widget",
+      "id": "light-group",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-widgets/light-group:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:164e339f6f79227f20b2604f57394ab64a54b8ff02a00d5789c28af33588a5fd"
+    },
+    {
+      "type": "widget",
+      "id": "media-remote",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-widgets/media-remote:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:1ea13b67716a07d3b2c8dfd008653e5c3fc0496a804da1337988d71e4ec292f8"
+    },
+    {
+      "type": "widget",
+      "id": "safety-board",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-widgets/safety-board:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:0513548d50ec01ed01a22b461a93f620b407cdf1dc897d8f3dbbc8a9cd0a9a66"
+    }
+  ]
+}
