@@ -107,6 +107,34 @@ What Reeve does with an entry:
 - The `publisher` key verifies nothing until an operator pins it. Plugin signatures are checked against the keys
   the installation trusts, which include the official `reeve` key.
 
+## Verification
+
+`python3 tools/verify_index.py` checks `index.json` against what is published, the way Reeve checks it on
+install. It never writes files. It refuses to run unless `publisher` in `sources.json` is Reeve's official key
+(`cBRVRW8USjsP1GEff8x7fynepDJlyamt4Y05VY2//I8=`, signed by `reeve`), and `publisher` in `index.json` must equal it.
+Config blobs, manifests and blueprint catalogues are refused when a JSON object repeats a key.
+
+- Plugin and widget: the manifest of the listed tag hashes to `digest`. It has exactly one layer, whose media type
+  starts with `application/vnd.reeve.` (any case). The config and layer blobs match their digests (a config or
+  layer digest must be `sha256:` and 64 lower-case hex digits; blobs are at most 64 MiB, and a redirect to another
+  host or port is followed without the registry credentials). The layer is an uncompressed tar archive. Every
+  member name is a clean relative path (no leading `/` or `./`, no `\`, no empty, `.` or `..` segment) and no name
+  appears twice.
+- Plugin config: `version` equals the entry's, `dllAssetName` is a plain `.dll` file name, and `signedBy`, when
+  present, is `reeve`. With `builds`, the manifest is not WebAssembly (`loader` is not `wasm`), there is no
+  top-level `sha256`, `signature`, `minBackendVersion` or `compatibility`, each build has only `targetFramework`,
+  `sha256`, `signature` and `minBackendVersion`, each `targetFramework` is `netN.0` with N from 1 to 999, and no
+  two builds share one. Every build is signed. The DLL named by `dllAssetName` (under `<targetFramework>/` for a
+  build list) is a regular file in the layer, its sha256 equals the build's `sha256`, and the Ed25519 signature
+  over that hex string verifies with the official key.
+- Widget config: `id` and `version` equal the entry's, and `manifestFile` and every `bundleFiles` item are regular
+  files in the layer.
+- Blueprint: the catalogue at `repo` and `ref` lists the id with the entry's `version` and a `checksum` equal to
+  `digest`, and the file it names hashes to that checksum.
+
+Each failed entry prints `ERROR: <type> <id>: <problem>`; an unexpected exception in one entry is reported the same
+way. The exit status is 1 if any entry failed, otherwise the last line is `Verified <n> entries`.
+
 ## Build errors
 
 The builder resolves every source and reports every problem before it exits. It writes `index.json` only when there

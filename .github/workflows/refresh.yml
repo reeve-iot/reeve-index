@@ -13,7 +13,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  refresh:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - run: pip install -r .github/ci-requirements.txt
+      - run: python3 -m pytest tools -v
+      - run: python3 tools/build_index.py
+      - run: python3 tools/verify_index.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: index
+          path: index.json
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -25,35 +50,57 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       PR_BODY: >-
         The daily refresh rebuilt `index.json` from `sources.json` and the published artifacts.
-        The tests passed in the same run.
+        The tests and the verification of every entry passed in the same run.
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/download-artifact@v8
         with:
-          python-version: '3.14'
-      - run: pip install -r .github/ci-requirements.txt
-      - run: python3 -m pytest tools/test_build_index.py -v
-      - run: python3 tools/build_index.py
-      - name: Open or update the refresh pull request
+          name: index
+          path: ${{ runner.temp }}/index
+      - name: Take index.json from the build
+        run: |
+          src="$RUNNER_TEMP/index/index.json"
+          if [ -L "$src" ] || [ ! -f "$src" ]; then
+            echo "::error::The build artifact holds no regular index.json."
+            exit 1
+          fi
+          cp -- "$src" index.json
+      - name: Open and merge the refresh pull request
         run: |
           open_pr="$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$GITHUB_REPOSITORY_OWNER:$BRANCH" \
             --jq '.[0].number // empty')"
           if git diff --quiet -- index.json; then
             echo "index.json is up to date."
             if [ -n "$open_pr" ]; then
-              gh pr close "$open_pr" --delete-branch --comment "index.json on main is already up to date."
+              gh pr close "$open_pr" --repo "$GITHUB_REPOSITORY" --delete-branch \
+                --comment "index.json on main is already up to date."
             fi
             exit 0
           fi
-          if [ -n "$open_pr" ] && git fetch --quiet origin "$BRANCH" && git diff --quiet FETCH_HEAD -- index.json; then
-            echo "Pull request #$open_pr already has this index.json."
+          main_now="$(git ls-remote --exit-code origin refs/heads/main)"
+          main_now="${main_now%%[[:space:]]*}"
+          if [ "$main_now" != "$GITHUB_SHA" ]; then
+            echo "main moved from $GITHUB_SHA to $main_now since the build started; the next run rebuilds."
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -c "$BRANCH"
           git commit -m 'Refresh resource index' -- index.json
+          head="$(git rev-parse HEAD)"
           git push --force origin "$BRANCH"
           if [ -z "$open_pr" ]; then
-            gh pr create --head "$BRANCH" --base main --title 'Refresh resource index' --body "$PR_BODY"
+            url="$(gh pr create --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --base main \
+              --title 'Refresh resource index' --body "$PR_BODY")"
+            open_pr="${url##*/}"
           fi
+          for attempt in 1 2 3; do
+            if gh pr merge "$open_pr" --repo "$GITHUB_REPOSITORY" --squash --delete-branch --match-head-commit "$head"; then
+              exit 0
+            fi
+            echo "Merge attempt $attempt failed."
+            if [ "$attempt" -lt 3 ]; then
+              sleep 10
+            fi
+          done
+          exit 1
