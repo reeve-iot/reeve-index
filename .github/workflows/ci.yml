@@ -24,6 +24,6 @@ jobs:
         with:
           python-version: '3.14'
       - run: pip install -r .github/ci-requirements.txt
-      - run: python3 -m pytest tools/test_build_index.py -v
+      - run: python3 -m pytest tools -v
       - name: Check that sources.json and index.json are valid JSON
         run: python3 -c "import json; json.load(open('sources.json')); json.load(open('index.json'))"
