@@ -27,6 +27,17 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def build_payload_hex(files, prefix="net11.0/"):
+    entries = sorted((name[len(prefix):], sha(content)) for name, content in files.items()
+                     if name.startswith(prefix) and isinstance(content, bytes))
+    listing = "".join(f"{digest}  {name}\n" for name, digest in entries)
+    return "reeve-build-v1:" + sha(listing.encode())
+
+
+def sign_build(private, files, prefix="net11.0/"):
+    return base64.b64encode(private.sign(build_payload_hex(files, prefix).encode())).decode()
+
+
 def public_b64(private):
     raw = private.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
     return base64.b64encode(raw).decode()
@@ -160,6 +171,61 @@ def test_valid_flat_plugin_passes(world):
               "signature": sign(world.private, digest)}
     world.add_plugin(config, {"p.dll": DLL})
     assert world.errors() == []
+
+
+def build_plugin(world, files, signed_files=None, legacy=False):
+    config = world.plugin_config()
+    if not legacy:
+        config["builds"][0]["signature"] = sign_build(world.private, signed_files or files)
+    world.add_plugin(config, files)
+
+
+def test_build_digest_signature_over_every_file_verifies(world):
+    files = {"net11.0/p.dll": DLL, "net11.0/p.deps.json": b"{}", "net11.0/sub/x.dll": b"x",
+             "net11.0/reeve-plugin.json": b"host", "net10.0/p.dll": b"other build"}
+    signed = {k: v for k, v in files.items() if k != "net11.0/reeve-plugin.json"}
+    build_plugin(world, files, signed)
+    assert world.errors() == []
+
+
+def test_build_digest_signature_for_dll_only_build_verifies(world):
+    build_plugin(world, {"net11.0/p.dll": DLL})
+    assert world.errors() == []
+
+
+def test_legacy_dll_signature_accepted_for_dll_only_build(world):
+    build_plugin(world, {"net11.0/p.dll": DLL, "net11.0/": None}, legacy=True)
+    assert world.errors() == []
+
+
+def test_legacy_dll_signature_refused_beside_other_files(world):
+    build_plugin(world, {"net11.0/p.dll": DLL, "net11.0/p.deps.json": b"{}"}, legacy=True)
+    assert "does not verify" in only_error(world)
+
+
+def test_tampered_extra_file_fails_build_signature(world):
+    signed = {"net11.0/p.dll": DLL, "net11.0/p.deps.json": b"{}"}
+    build_plugin(world, {"net11.0/p.dll": DLL, "net11.0/p.deps.json": b"{ }"}, signed)
+    assert "does not verify" in only_error(world)
+
+
+def test_extra_file_added_after_signing_fails(world):
+    build_plugin(world, {"net11.0/p.dll": DLL, "net11.0/evil.dll": b"x"}, {"net11.0/p.dll": DLL})
+    assert "does not verify" in only_error(world)
+
+
+def test_flat_plugin_build_digest_covers_layer_files(world):
+    files = {"p.dll": DLL, "lib.dll": b"lib", "reeve-plugin.json": b"{}"}
+    config = {"version": "1.0.0", "dllAssetName": "p.dll", "sha256": sha(DLL),
+              "signature": sign_build(world.private, {"p.dll": DLL, "lib.dll": b"lib"}, "")}
+    world.add_plugin(config, files)
+    assert world.errors() == []
+
+
+def test_flat_legacy_signature_refused_beside_other_files(world):
+    config = {"version": "1.0.0", "dllAssetName": "p.dll", "sha256": sha(DLL), "signature": sign(world.private, sha(DLL))}
+    world.add_plugin(config, {"p.dll": DLL, "lib.dll": b"lib"})
+    assert "does not verify" in only_error(world)
 
 
 def test_manifest_digest_mismatch(world):

@@ -28,6 +28,8 @@ DIGEST_RE = re.compile(r"sha256:[0-9a-f]{64}")
 HEX_RE = re.compile(r"[0-9a-f]{64}")
 DLL_NAME_RE = re.compile(r"[A-Za-z0-9._-]+\.dll")
 SIGNATURE_BYTES = 64
+BUILD_PAYLOAD_PREFIX = "reeve-build-v1:"
+HOST_WRITTEN_TOP_LEVEL_FILES = frozenset({"reeve-plugin.json", ".artifact-sha256"})
 REEVE_LAYER_PREFIX = "application/vnd.reeve."
 OFFICIAL_PUBLIC_KEY = "cBRVRW8USjsP1GEff8x7fynepDJlyamt4Y05VY2//I8="
 OFFICIAL_SIGNED_BY = "reeve"
@@ -192,13 +194,35 @@ def _normalise_hash(value, label: str) -> str:
     return text[len("sha256:"):] if text.startswith("sha256:") else text
 
 
+def build_files(files: dict, prefix: str) -> dict[str, bytes]:
+    selected = {}
+    for name, content in files.items():
+        if content is None or not name.startswith(prefix):
+            continue
+        relative = name[len(prefix):]
+        if "\n" in relative or "\r" in relative:
+            raise VerifyError(f"layer member name {name!r} cannot be listed unambiguously")
+        if "/" not in relative and relative in HOST_WRITTEN_TOP_LEVEL_FILES:
+            continue
+        selected[relative] = content
+    return selected
+
+
+def build_digest(build: dict[str, bytes]) -> str:
+    lines = sorted((relative.encode("utf-8"), hashlib.sha256(content).hexdigest()) for relative, content in build.items())
+    listing = b"".join(f"{digest}  ".encode() + relative + b"\n" for relative, digest in lines)
+    return hashlib.sha256(listing).hexdigest()
+
+
 def verify_build(build, files: dict, dll_name: str, key: Ed25519PublicKey, label: str, listed: bool) -> None:
     build = _object(build, label)
     if listed:
         framework = _string(build.get("targetFramework"), f"{label} targetFramework")
         member = f"{framework}/{dll_name}"
+        prefix = f"{framework}/"
     else:
         member = dll_name
+        prefix = ""
     dll = _regular_member(files, member)
     expected = _normalise_hash(build.get("sha256"), f"{label} sha256")
     if not HEX_RE.fullmatch(expected):
@@ -215,10 +239,17 @@ def verify_build(build, files: dict, dll_name: str, key: Ed25519PublicKey, label
         raise VerifyError(f"{label}: signature is not base64") from None
     if len(signature) != SIGNATURE_BYTES:
         raise VerifyError(f"{label}: signature is {len(signature)} bytes, expected {SIGNATURE_BYTES}")
-    try:
-        key.verify(signature, actual.encode("utf-8"))
-    except InvalidSignature:
-        raise VerifyError(f"{label}: signature does not verify with the publisher key") from None
+    contents = build_files(files, prefix)
+    payloads = [(BUILD_PAYLOAD_PREFIX + build_digest(contents)).encode("utf-8")]
+    if list(contents) == [dll_name]:
+        payloads.append(actual.encode("utf-8"))
+    for payload in payloads:
+        try:
+            key.verify(signature, payload)
+            return
+        except InvalidSignature:
+            continue
+    raise VerifyError(f"{label}: signature does not verify with the publisher key")
 
 
 def _semver_ok(value: str) -> bool:
