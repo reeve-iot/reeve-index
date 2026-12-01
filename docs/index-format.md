@@ -125,8 +125,12 @@ Config blobs, manifests and blueprint catalogues are refused when a JSON object 
   top-level `sha256`, `signature`, `minBackendVersion` or `compatibility`, each build has only `targetFramework`,
   `sha256`, `signature` and `minBackendVersion`, each `targetFramework` is `netN.0` with N from 1 to 999, and no
   two builds share one. Every build is signed. The DLL named by `dllAssetName` (under `<targetFramework>/` for a
-  build list) is a regular file in the layer, its sha256 equals the build's `sha256`, and the Ed25519 signature
-  over that hex string verifies with the official key.
+  build list) is a regular file in the layer and its sha256 equals the build's `sha256`. The Ed25519 signature verifies with the
+  official key over `reeve-build-v1:` followed by the build digest: the lower-case hex SHA-256 of a listing with one
+  line `<sha256 hex>  <path>` per regular file of the build (the files under `<targetFramework>/`, or the whole
+  layer for a flat config; paths relative to the build, `/` separated, ordered by UTF-8 bytes, without a top-level
+  `reeve-plugin.json` or `.artifact-sha256`). A signature over the DLL's hex sha256 alone is accepted only when the
+  DLL is the build's only file.
 - Widget config: `id` and `version` equal the entry's, and `manifestFile` and every `bundleFiles` item are regular
   files in the layer.
 - Blueprint: the catalogue at `repo` and `ref` lists the id with the entry's `version` and a `checksum` equal to
