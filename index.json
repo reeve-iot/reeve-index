@@ -73,17 +73,17 @@
       "type": "plugin",
       "id": "bluetooth",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-plugin-bt:1.2.0",
-      "version": "1.2.0",
-      "digest": "sha256:bb6657805d00de269d70c7c3d5c32a1f4d9115c3b7565037c4919b7b6562d793"
+      "ref": "ghcr.io/reeve-iot/reeve-plugin-bt:1.2.1",
+      "version": "1.2.1",
+      "digest": "sha256:0a469d7afc395f0ef8ab401b75323dc2fe24df72267852129f59a63be50ec293"
     },
     {
       "type": "plugin",
       "id": "bluetooth-host",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-plugin-bt/bluetooth-host:1.2.0",
-      "version": "1.2.0",
-      "digest": "sha256:05c58181fd25fbc4c677b6a3af169e62606e2e30574b210976aa391b7e88e2bf"
+      "ref": "ghcr.io/reeve-iot/reeve-plugin-bt/bluetooth-host:1.2.1",
+      "version": "1.2.1",
+      "digest": "sha256:afd668860701e1607a3b94505154a6c506057f331a3aecb0954b10222790c287"
     },
     {
       "type": "plugin",
