@@ -26,7 +26,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.15'
-      - run: pip install --only-binary=:all: -r .github/ci-requirements.txt
+      - run: "pip install --only-binary :all: -r .github/ci-requirements.txt"
       - run: python3 -m pytest tools -v
       - run: python3 tools/build_index.py
       - run: python3 tools/verify_index.py
