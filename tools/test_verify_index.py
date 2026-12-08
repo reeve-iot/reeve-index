@@ -890,3 +890,11 @@ def test_surrogate_in_an_unchecked_manifest_member_refused(world):
     config["signature"] = world.signer.sign(b"x")
     world.add_plugin(config, {"p.dll": DLL}, sign=False)
     assert "surrogate" in only_error(world)
+
+
+def test_json_escaped_surrogate_in_the_config_text_refused(world):
+    config = world.sign(world.plugin_config(), {"net11.0/p.dll": DLL})
+    raw = json.dumps(config).replace('"signedBy": "reeve"', '"signedBy": "reeve", "note": "\\ud800"').encode()
+    assert b'"\\ud800"' in raw
+    world.add_plugin(config, sign=False, raw_config=raw)
+    assert "surrogate" in only_error(world)
