@@ -153,10 +153,31 @@ def test_text_that_cannot_be_canonicalised_is_refused(text):
         ps.manifest_digest(text)
 
 
-def test_nesting_over_the_limit_is_refused_and_the_limit_is_accepted():
-    ps.manifest_digest('{"a":' * 63 + "1" + "}" * 63)
+@pytest.mark.parametrize("open_,close", [('{"a":', "}"), ("[", "]")])
+def test_sixty_four_nested_containers_around_a_scalar_are_accepted(open_, close):
+    text = '{"a":' + open_ * 63 + "1" + close * 63 + "}" if open_ == "[" else open_ * 64 + "1" + close * 64
+    assert len(ps.manifest_digest(text)) == 64
+
+
+@pytest.mark.parametrize("open_,close", [('{"a":', "}"), ("[", "]")])
+def test_sixty_five_nested_containers_are_refused(open_, close):
+    text = '{"a":' + open_ * 64 + "1" + close * 64 + "}" if open_ == "[" else open_ * 65 + "1" + close * 65
     with pytest.raises(ps.SignatureError, match="nested"):
-        ps.manifest_digest('{"a":' * 64 + "1" + "}" * 64)
+        ps.manifest_digest(text)
+
+
+@pytest.mark.parametrize("text", [
+    '{"a":"\ud800"}',
+    '{"a":"\udc00"}',
+    '{"\ud800":1}',
+    '{"signature":"\ud800"}',
+    '{"manifestSha256":"x\udfff"}',
+    '{"a":["\ud83d"]}',
+    '{"builds":[{"targetFramework":"net11.0","signature":"\ud800"},{"targetFramework":"net12.0"}]}',
+])
+def test_unpaired_surrogate_is_refused_in_every_name_and_string(text):
+    with pytest.raises(ps.SignatureError, match="surrogate"):
+        ps.manifest_digest(text, "net11.0" if "builds" in text else None)
 
 
 def test_surrogate_pair_escape_is_one_character():

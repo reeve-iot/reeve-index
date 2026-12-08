@@ -20,8 +20,11 @@ MAX_SAFE_INTEGER = 2**53 - 1
 MAX_DEPTH = 64
 OPENSSL_TIMEOUT_SECONDS = 30
 INTEGER_RE = re.compile(r"0|-?[1-9][0-9]*")
-HEX_RE = re.compile(r"[0-9a-f]{64}")
 ML_DSA_65_SPKI_PREFIX = bytes.fromhex("308207b2300b0609608648016503040312038207a100")
+UNPAIRED_SURROGATE = (
+    "the manifest holds a string with an unpaired UTF-16 surrogate; the signer must replace it with the "
+    "character it stands for"
+)
 ESCAPES = {'"': '\\"', "\\": "\\\\", "\b": "\\b", "\t": "\\t", "\n": "\\n", "\f": "\\f", "\r": "\\r"}
 
 
@@ -58,15 +61,25 @@ def _members(pairs):
     return result
 
 
-def _check_depth(value, depth: int) -> None:
-    if depth > MAX_DEPTH:
-        raise SignatureError(f"the manifest is nested deeper than {MAX_DEPTH} levels")
+def _check_text(text: str) -> None:
+    if any("\ud800" <= c <= "\udfff" for c in text):
+        raise SignatureError(UNPAIRED_SURROGATE)
+
+
+def _check_document(value, depth: int) -> None:
     if isinstance(value, dict):
-        for item in value.values():
-            _check_depth(item, depth + 1)
+        if depth > MAX_DEPTH:
+            raise SignatureError(f"the manifest is nested deeper than {MAX_DEPTH} levels")
+        for name, item in value.items():
+            _check_text(name)
+            _check_document(item, depth + 1)
     elif isinstance(value, list):
+        if depth > MAX_DEPTH:
+            raise SignatureError(f"the manifest is nested deeper than {MAX_DEPTH} levels")
         for item in value:
-            _check_depth(item, depth + 1)
+            _check_document(item, depth + 1)
+    elif isinstance(value, str):
+        _check_text(value)
 
 
 def _parse(manifest_text: str):
@@ -84,7 +97,7 @@ def _parse(manifest_text: str):
         if isinstance(e, SignatureError):
             raise
         raise SignatureError(f"the manifest is not valid JSON: {e}") from None
-    _check_depth(document, 1)
+    _check_document(document, 1)
     if not isinstance(document, dict):
         raise SignatureError("the manifest must be a JSON object")
     return document
@@ -139,13 +152,7 @@ def canonicalize(manifest_text: str, target_framework: str | None = None) -> byt
                 f"and holds {len(matches)}"
             )
         replace = {BUILDS_MEMBER: "[" + _object(matches[0], omitted) + "]"}
-    try:
-        return _object(document, omitted, replace).encode("utf-8")
-    except UnicodeEncodeError:
-        raise SignatureError(
-            "the manifest holds a string with an unpaired UTF-16 surrogate; the signer must replace it with the "
-            "character it stands for"
-        ) from None
+    return _object(document, omitted, replace).encode("utf-8")
 
 
 def manifest_digest(manifest_text: str, target_framework: str | None = None) -> str:
@@ -190,7 +197,7 @@ def verify(public_key_base64: str, payload: bytes, signature_base64: str) -> boo
                     "openssl", "pkeyutl", "-verify", "-pubin", "-keyform", "DER", "-inkey", str(root / "key.der"),
                     "-rawin", "-in", str(root / "payload"), "-sigfile", str(root / "signature"),
                 ],
-                capture_output=True, text=True, timeout=OPENSSL_TIMEOUT_SECONDS, check=False,
+                capture_output=True, text=True, errors="replace", timeout=OPENSSL_TIMEOUT_SECONDS, check=False,
             )
         except (OSError, subprocess.SubprocessError) as e:
             raise SignatureError(f"openssl 3.5 or newer is required to verify ML-DSA-65 signatures: {e}") from e

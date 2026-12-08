@@ -854,3 +854,39 @@ def test_flat_plugin_compatibility_block_refused(world):
 def test_flat_plugin_accepts_a_floor_at_the_int32_limit(world):
     world.add_plugin(world.flat_config(minSdkVersion="2147483647.0.0"), {"p.dll": DLL})
     assert world.errors() == []
+
+
+def test_flat_floor_is_read_by_its_exact_name(world):
+    config = world.flat_config()
+    config["MinSdkVersion"] = config.pop("minSdkVersion")
+    world.add_plugin(config, {"p.dll": DLL})
+    assert "declares no 'minSdkVersion'" in only_error(world)
+
+
+@pytest.mark.parametrize("kind", [tarfile.SYMTYPE, tarfile.LNKTYPE])
+def test_plugin_layer_with_a_link_is_refused(world, kind):
+    layer = io.BytesIO()
+    with tarfile.open(fileobj=layer, mode="w") as archive:
+        info = tarfile.TarInfo("net11.0/p.dll")
+        info.size = len(DLL)
+        archive.addfile(info, io.BytesIO(DLL))
+        link = tarfile.TarInfo("net11.0/link.dll")
+        link.type = kind
+        link.linkname = "net11.0/p.dll"
+        archive.addfile(link)
+    with pytest.raises(vi.VerifyError, match="is a link"):
+        vi.tar_files(layer.getvalue(), refuse_links=True)
+    assert vi.tar_files(layer.getvalue())["net11.0/link.dll"] is None
+
+
+def test_plugin_with_a_link_in_its_layer_is_an_entry_error(world):
+    world.add_plugin(files={"net11.0/p.dll": DLL, "net11.0/link.dll": (tarfile.SYMTYPE, b"")})
+    assert "is a link" in only_error(world)
+
+
+def test_surrogate_in_an_unchecked_manifest_member_refused(world):
+    config = world.flat_config()
+    config["manifestSha256"] = "\ud800"
+    config["signature"] = world.signer.sign(b"x")
+    world.add_plugin(config, {"p.dll": DLL}, sign=False)
+    assert "surrogate" in only_error(world)

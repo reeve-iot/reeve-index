@@ -150,12 +150,14 @@ def _check_member_name(name: str, is_directory: bool) -> None:
         raise VerifyError(f"layer member name {name!r} is not a clean relative path")
 
 
-def tar_files(layer: bytes) -> dict[str, bytes | None]:
+def tar_files(layer: bytes, refuse_links: bool = False) -> dict[str, bytes | None]:
     files: dict[str, bytes | None] = {}
     try:
         with tarfile.open(fileobj=io.BytesIO(layer), mode="r:") as archive:
             for member in archive:
                 _check_member_name(member.name, member.isdir())
+                if refuse_links and (member.issym() or member.islnk()):
+                    raise VerifyError(f"layer member {member.name!r} is a link; a build is regular files only")
                 if member.name in files:
                     raise VerifyError(f"layer has two members named {member.name!r}")
                 files[member.name] = archive.extractfile(member).read() if member.type in REGULAR_FILE_TYPES else None
@@ -298,7 +300,7 @@ def check_flat_floors(config: dict) -> None:
         raise VerifyError(BACKEND_FLOOR_REFUSAL.format(label="config"))
     if _has_ignoring_case(config, "compatibility"):
         raise VerifyError("config declares a 'compatibility' block; a plugin carries no application version range")
-    _check_sdk_floor(_get_ignoring_case(config, "minSdkVersion"), "config")
+    _check_sdk_floor(config.get("minSdkVersion"), "config")
 
 
 def check_build_list(config: dict, builds) -> None:
@@ -387,7 +389,7 @@ def verify_oci(entry: dict, key: str) -> None:
     config_body = fetch_descriptor_blob(path, manifest.get("config"), "config")
     config = _object(_load_json(config_body, "config"), "config")
     layer = fetch_descriptor_blob(path, select_layer(manifest), "layer")
-    files = tar_files(layer)
+    files = tar_files(layer, refuse_links=entry["type"] == "plugin")
     if entry["type"] == "plugin":
         verify_plugin_config(config, entry, files, key, _manifest_text(config_body))
     else:
