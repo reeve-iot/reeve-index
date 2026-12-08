@@ -21,14 +21,14 @@ REGISTRY_HOST = "ghcr.io"
 TIMEOUT_SECONDS = 30
 TAG_PAGE_SIZE = 1000
 USER_AGENT = "reeve-index-builder"
-ED25519_PUBLIC_KEY_BYTES = 32
+ML_DSA_65_PUBLIC_KEY_BYTES = 1952
 
 RELEASE_TAG_RE = re.compile(r"(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})")
 SOURCE_ID_RE = re.compile(r"[a-z0-9][a-z0-9._-]{0,199}")
 SOURCE_REPOSITORY_RE = re.compile(r"ghcr\.io(/[a-z0-9]+(([._]|__|-+)[a-z0-9]+)*){2,}")
 SOURCE_REPOSITORY_MAX = 200
 BLUEPRINT_REF_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._/-]*")
-PUBLISHER_MEMBERS = frozenset({"name", "publicKeyEd25519", "signedBy"})
+PUBLISHER_MEMBERS = frozenset({"name", "publicKeyMlDsa65", "signedBy"})
 PUBLISHER_NAME_MAX = 200
 BLUEPRINT_REPO_RE = re.compile(r"^https://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)$")
 MANIFEST_ACCEPT = ", ".join([
@@ -209,23 +209,23 @@ def build_publisher_block(sources: dict) -> dict | None:
     unknown = sorted(set(publisher) - PUBLISHER_MEMBERS)
     if unknown:
         raise BuildError(f"sources.json 'publisher' has unknown members: {', '.join(map(repr, unknown))}")
-    key = publisher.get("publicKeyEd25519")
+    key = publisher.get("publicKeyMlDsa65")
     if not _non_blank(key):
-        raise BuildError("sources.json 'publisher' must declare a non-empty 'publicKeyEd25519'")
+        raise BuildError("sources.json 'publisher' must declare a non-empty 'publicKeyMlDsa65'")
     key = key.strip()
     try:
         decoded = base64.b64decode(key, validate=True)
     except ValueError:
-        raise BuildError(f"sources.json 'publisher.publicKeyEd25519' is not valid base64: {key!r}") from None
-    if len(decoded) != ED25519_PUBLIC_KEY_BYTES:
+        raise BuildError(f"sources.json 'publisher.publicKeyMlDsa65' is not valid base64: {key!r}") from None
+    if len(decoded) != ML_DSA_65_PUBLIC_KEY_BYTES:
         raise BuildError(
-            f"sources.json 'publisher.publicKeyEd25519' must decode to {ED25519_PUBLIC_KEY_BYTES} bytes "
+            f"sources.json 'publisher.publicKeyMlDsa65' must decode to {ML_DSA_65_PUBLIC_KEY_BYTES} bytes "
             f"(got {len(decoded)})"
         )
     block = {}
     if "name" in publisher:
         block["name"] = _optional_name(publisher, "name")
-    block["publicKeyEd25519"] = key
+    block["publicKeyMlDsa65"] = key
     if "signedBy" in publisher:
         block["signedBy"] = _optional_name(publisher, "signedBy")
     return block

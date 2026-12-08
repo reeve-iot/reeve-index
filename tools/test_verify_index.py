@@ -7,11 +7,10 @@ import sys
 import tarfile
 
 import pytest
-from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_index as bi
+import plugin_signature as ps
 import verify_index as vi
 
 PLUGIN_PATH = "reeve-iot/p"
@@ -21,30 +20,20 @@ BLUEPRINT_FILE = b'{"blueprint": true}'
 CATALOGUE_URL = "https://raw.githubusercontent.com/reeve-iot/reeve-blueprints/main/reeve-blueprints.json"
 FILE_URL = "https://raw.githubusercontent.com/reeve-iot/reeve-blueprints/main/blueprints/b.json"
 OTHER_HOST = "https://pkg-containers.githubusercontent.com/blob"
+HOST_WRITTEN = ("reeve-plugin.json", ".artifact-sha256")
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def build_payload_hex(files, prefix="net11.0/"):
-    entries = sorted((name[len(prefix):], sha(content)) for name, content in files.items()
-                     if name.startswith(prefix) and isinstance(content, bytes))
-    listing = "".join(f"{digest}  {name}\n" for name, digest in entries)
-    return "reeve-build-v1:" + sha(listing.encode())
-
-
-def sign_build(private, files, prefix="net11.0/"):
-    return base64.b64encode(private.sign(build_payload_hex(files, prefix).encode())).decode()
-
-
-def public_b64(private):
-    raw = private.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
-    return base64.b64encode(raw).decode()
-
-
-def sign(private, hex_digest):
-    return base64.b64encode(private.sign(hex_digest.encode())).decode()
+def listing_digest(files, prefix):
+    entries = sorted(
+        (name[len(prefix):], sha(content)) for name, content in files.items()
+        if name.startswith(prefix) and isinstance(content, bytes) and name[len(prefix):] not in HOST_WRITTEN
+    )
+    return sha("".join(f"{digest}  {name}\n" for name, digest in entries).encode())
 
 
 def tar_bytes(files):
@@ -90,16 +79,21 @@ class Net:
 
 
 class World:
-    def __init__(self, net, monkeypatch):
+    def __init__(self, net, monkeypatch, signer, other_signer):
         self.net = net
-        self.private = Ed25519PrivateKey.generate()
-        monkeypatch.setattr(vi, "OFFICIAL_PUBLIC_KEY", public_b64(self.private))
-        self.sources = {"publisher": {"publicKeyEd25519": public_b64(self.private), "signedBy": "reeve"}}
+        self.signer = signer
+        self.other_signer = other_signer
+        monkeypatch.setattr(vi, "OFFICIAL_PUBLIC_KEY", signer.public_b64)
+        self.sources = {"publisher": {"publicKeyMlDsa65": signer.public_b64, "signedBy": "reeve"}}
         self.index = {"schemaVersion": 1, "publisher": dict(self.sources["publisher"]), "entries": []}
+        self.config_bytes = b""
+        self.layer_bytes = b""
 
-    def add_oci(self, kind, path, entry_id, config, files, mutate_manifest=None):
+    def add_oci(self, kind, path, entry_id, config, files, mutate_manifest=None, raw_config=None):
         layer = tar_bytes(files)
-        config_bytes = json.dumps(config).encode()
+        config_bytes = raw_config if raw_config is not None else json.dumps(config).encode()
+        self.config_bytes = config_bytes
+        self.layer_bytes = layer
         manifest = {
             "config": {"mediaType": bi.CONFIG_MEDIA_TYPES[kind], "digest": "sha256:" + sha(config_bytes)},
             "layers": [{"mediaType": f"application/vnd.reeve.{kind}.layer.v1.tar", "digest": "sha256:" + sha(layer)}],
@@ -116,15 +110,35 @@ class World:
         return entry
 
     def plugin_config(self, **overrides):
-        digest = sha(DLL)
         config = {"version": "1.0.0", "dllAssetName": "p.dll", "signedBy": "reeve",
-                  "builds": [{"targetFramework": "net11.0", "sha256": digest, "signature": sign(self.private, digest)}]}
+                  "builds": [{"targetFramework": "net11.0", "sha256": sha(DLL), "minSdkVersion": "1.4.0"}]}
         config.update(overrides)
         return config
 
-    def add_plugin(self, config=None, files=None, **kw):
+    def flat_config(self, **extra):
+        return {"version": "1.0.0", "dllAssetName": "p.dll", "sha256": sha(DLL), "minSdkVersion": "1.4.0", **extra}
+
+    def sign(self, config, files, signed_files=None, signer=None):
+        signer = signer or self.signer
+        signed = signed_files if signed_files is not None else files
+        text = json.dumps(config)
+        if "builds" in config:
+            for build in config["builds"]:
+                framework = build["targetFramework"]
+                digest = ps.manifest_digest(text, framework)
+                build["manifestSha256"] = digest
+                build["signature"] = signer.sign(ps.build_payload(listing_digest(signed, framework + "/"), digest))
+        else:
+            digest = ps.manifest_digest(text)
+            config["manifestSha256"] = digest
+            config["signature"] = signer.sign(ps.file_payload(sha(signed[config["dllAssetName"]]), digest))
+        return config
+
+    def add_plugin(self, config=None, files=None, sign=True, signed_files=None, **kw):
         config = config if config is not None else self.plugin_config()
         files = files if files is not None else {"net11.0/p.dll": DLL}
+        if sign:
+            self.sign(config, files, signed_files)
         return self.add_oci("plugin", PLUGIN_PATH, "p", config, files, **kw)
 
     def add_widget(self, config=None, files=None):
@@ -148,8 +162,8 @@ class World:
 
 
 @pytest.fixture
-def world(monkeypatch):
-    return World(Net(monkeypatch), monkeypatch)
+def world(monkeypatch, signer, other_signer):
+    return World(Net(monkeypatch), monkeypatch, signer, other_signer)
 
 
 def only_error(world):
@@ -166,66 +180,117 @@ def test_valid_plugin_widget_and_blueprint_pass(world):
 
 
 def test_valid_flat_plugin_passes(world):
-    digest = sha(DLL)
-    config = {"version": "1.0.0", "dllAssetName": "p.dll", "sha256": "sha256:" + digest.upper(),
-              "signature": sign(world.private, digest)}
-    world.add_plugin(config, {"p.dll": DLL})
+    world.add_plugin(world.flat_config(sha256="sha256:" + sha(DLL).upper()), {"p.dll": DLL})
     assert world.errors() == []
 
 
-def build_plugin(world, files, signed_files=None, legacy=False):
+def test_flat_plugin_ignores_files_the_host_writes(world):
+    world.add_plugin(world.flat_config(), {"p.dll": DLL, "reeve-plugin.json": b"{}", ".artifact-sha256": b"x"})
+    assert world.errors() == []
+
+
+def test_flat_plugin_beside_other_files_refused(world):
+    world.add_plugin(world.flat_config(), {"p.dll": DLL, "lib.dll": b"lib"})
+    assert "single file only" in only_error(world)
+
+
+def test_flat_signature_made_as_a_build_signature_refused(world):
+    config = world.flat_config()
+    digest = ps.manifest_digest(json.dumps(config))
+    config["signature"] = world.signer.sign(ps.build_payload(sha(DLL), digest))
+    world.add_plugin(config, {"p.dll": DLL}, sign=False)
+    assert "does not verify" in only_error(world)
+
+
+def test_build_signature_made_as_a_single_file_signature_refused(world):
     config = world.plugin_config()
-    if not legacy:
-        config["builds"][0]["signature"] = sign_build(world.private, signed_files or files)
-    world.add_plugin(config, files)
+    digest = ps.manifest_digest(json.dumps(config), "net11.0")
+    config["builds"][0]["signature"] = world.signer.sign(ps.file_payload(listing_digest({"net11.0/p.dll": DLL}, "net11.0/"), digest))
+    world.add_plugin(config, sign=False)
+    assert "does not verify" in only_error(world)
 
 
 def test_build_digest_signature_over_every_file_verifies(world):
     files = {"net11.0/p.dll": DLL, "net11.0/p.deps.json": b"{}", "net11.0/sub/x.dll": b"x",
              "net11.0/reeve-plugin.json": b"host", "net10.0/p.dll": b"other build"}
-    signed = {k: v for k, v in files.items() if k != "net11.0/reeve-plugin.json"}
-    build_plugin(world, files, signed)
+    world.add_plugin(files=files)
     assert world.errors() == []
 
 
 def test_build_digest_signature_for_dll_only_build_verifies(world):
-    build_plugin(world, {"net11.0/p.dll": DLL})
+    world.add_plugin(files={"net11.0/p.dll": DLL, "net11.0/": None})
     assert world.errors() == []
 
 
-def test_legacy_dll_signature_accepted_for_dll_only_build(world):
-    build_plugin(world, {"net11.0/p.dll": DLL, "net11.0/": None}, legacy=True)
-    assert world.errors() == []
+def test_signature_over_the_dll_hash_alone_refused(world):
+    config = world.plugin_config()
+    config["builds"][0]["signature"] = world.signer.sign(sha(DLL).encode())
+    world.add_plugin(config, sign=False)
+    assert "does not verify" in only_error(world)
 
 
-def test_legacy_dll_signature_refused_beside_other_files(world):
-    build_plugin(world, {"net11.0/p.dll": DLL, "net11.0/p.deps.json": b"{}"}, legacy=True)
+def test_signature_with_the_v1_payload_refused(world):
+    config = world.plugin_config()
+    config["builds"][0]["signature"] = world.signer.sign(("reeve-build-v1:" + listing_digest({"net11.0/p.dll": DLL}, "net11.0/")).encode())
+    world.add_plugin(config, sign=False)
     assert "does not verify" in only_error(world)
 
 
 def test_tampered_extra_file_fails_build_signature(world):
-    signed = {"net11.0/p.dll": DLL, "net11.0/p.deps.json": b"{}"}
-    build_plugin(world, {"net11.0/p.dll": DLL, "net11.0/p.deps.json": b"{ }"}, signed)
+    world.add_plugin(files={"net11.0/p.dll": DLL, "net11.0/p.deps.json": b"{ }"},
+                     signed_files={"net11.0/p.dll": DLL, "net11.0/p.deps.json": b"{}"})
     assert "does not verify" in only_error(world)
 
 
 def test_extra_file_added_after_signing_fails(world):
-    build_plugin(world, {"net11.0/p.dll": DLL, "net11.0/evil.dll": b"x"}, {"net11.0/p.dll": DLL})
+    world.add_plugin(files={"net11.0/p.dll": DLL, "net11.0/evil.dll": b"x"}, signed_files={"net11.0/p.dll": DLL})
     assert "does not verify" in only_error(world)
 
 
-def test_flat_plugin_build_digest_covers_layer_files(world):
-    files = {"p.dll": DLL, "lib.dll": b"lib", "reeve-plugin.json": b"{}"}
-    config = {"version": "1.0.0", "dllAssetName": "p.dll", "sha256": sha(DLL),
-              "signature": sign_build(world.private, {"p.dll": DLL, "lib.dll": b"lib"}, "")}
-    world.add_plugin(config, files)
-    assert world.errors() == []
+def test_top_level_field_changed_after_signing_names_the_manifest(world):
+    config = world.sign(world.plugin_config(permissions={"hosts": ["example.com"]}), {"net11.0/p.dll": DLL})
+    config["permissions"] = {"hosts": ["evil.example"]}
+    world.add_plugin(config, sign=False)
+    assert "manifest was changed after it was signed" in only_error(world)
 
 
-def test_flat_legacy_signature_refused_beside_other_files(world):
-    config = {"version": "1.0.0", "dllAssetName": "p.dll", "sha256": sha(DLL), "signature": sign(world.private, sha(DLL))}
-    world.add_plugin(config, {"p.dll": DLL, "lib.dll": b"lib"})
-    assert "does not verify" in only_error(world)
+def test_build_floor_lowered_after_signing_names_the_manifest(world):
+    config = world.sign(world.plugin_config(), {"net11.0/p.dll": DLL})
+    config["builds"][0]["minSdkVersion"] = "1.0.0"
+    world.add_plugin(config, sign=False)
+    assert "manifest was changed after it was signed" in only_error(world)
+
+
+def test_manifest_changed_with_the_declared_digest_updated_still_fails(world):
+    config = world.sign(world.plugin_config(permissions={"hosts": ["example.com"]}), {"net11.0/p.dll": DLL})
+    config["permissions"] = {"hosts": ["evil.example"]}
+    config["builds"][0]["manifestSha256"] = ps.manifest_digest(json.dumps(config), "net11.0")
+    world.add_plugin(config, sign=False)
+    assert "does not verify with the publisher key" in only_error(world)
+
+
+def test_another_build_changed_after_signing_leaves_this_build_valid(world):
+    files = {"net11.0/p.dll": DLL, "net12.0/p.dll": DLL}
+    config = world.plugin_config()
+    config["builds"].append({"targetFramework": "net12.0", "sha256": sha(DLL), "minSdkVersion": "1.4.0"})
+    world.sign(config, files)
+    config["builds"][1]["minSdkVersion"] = "1.9.0"
+    world.add_plugin(config, files, sign=False)
+    error = only_error(world)
+    assert "builds[1]" in error and "builds[0]" not in error
+
+
+def test_manifest_with_a_fractional_number_refused(world):
+    config = world.plugin_config(timeout=1.5)
+    config["builds"][0]["signature"] = world.signer.sign(b"x")
+    world.add_plugin(config, sign=False)
+    assert "integer" in only_error(world)
+
+
+def test_config_with_a_byte_order_mark_refused(world):
+    config = world.sign(world.plugin_config(), {"net11.0/p.dll": DLL})
+    world.add_plugin(config, sign=False, raw_config=b"\xef\xbb\xbf" + json.dumps(config).encode())
+    assert "not valid JSON" in only_error(world)
 
 
 def test_manifest_digest_mismatch(world):
@@ -236,14 +301,14 @@ def test_manifest_digest_mismatch(world):
 
 def test_config_blob_digest_mismatch(world):
     world.add_plugin()
-    config_url = next(u for u in world.net.blobs if u.endswith(sha(json.dumps(world.plugin_config()).encode())))
+    config_url = next(u for u in world.net.blobs if u.endswith(sha(world.config_bytes)))
     world.net.blobs[config_url] = bi.Response(200, {}, b"{}")
     assert "config blob does not match" in only_error(world)
 
 
 def test_layer_blob_digest_mismatch(world):
     world.add_plugin()
-    layer_url = next(u for u in world.net.blobs if u.endswith(sha(tar_bytes({"net11.0/p.dll": DLL}))))
+    layer_url = next(u for u in world.net.blobs if u.endswith(sha(world.layer_bytes)))
     world.net.blobs[layer_url] = bi.Response(200, {}, b"other")
     assert "layer blob does not match" in only_error(world)
 
@@ -273,30 +338,34 @@ def test_dll_member_must_be_regular_file(world):
 
 def test_bad_signature(world):
     config = world.plugin_config()
-    config["builds"][0]["signature"] = base64.b64encode(b"\0" * 64).decode()
-    world.add_plugin(config)
+    config["builds"][0]["signature"] = base64.b64encode(b"\0" * ps.SIGNATURE_BYTES).decode()
+    world.add_plugin(config, sign=False)
     assert "does not verify" in only_error(world)
 
 
 def test_signature_by_another_key(world):
-    config = world.plugin_config()
-    config["builds"][0]["signature"] = sign(Ed25519PrivateKey.generate(), sha(DLL))
-    world.add_plugin(config)
+    config = world.sign(world.plugin_config(), {"net11.0/p.dll": DLL}, signer=world.other_signer)
+    world.add_plugin(config, sign=False)
     assert "does not verify" in only_error(world)
 
 
 def test_unsigned_build(world):
-    config = world.plugin_config()
-    del config["builds"][0]["signature"]
-    world.add_plugin(config)
+    world.add_plugin(sign=False)
     assert "unsigned build" in only_error(world)
 
 
-def test_signature_wrong_length(world):
+def test_ed25519_sized_signature_refused(world):
     config = world.plugin_config()
-    config["builds"][0]["signature"] = base64.b64encode(b"\0" * 10).decode()
-    world.add_plugin(config)
-    assert "expected 64" in only_error(world)
+    config["builds"][0]["signature"] = base64.b64encode(b"\0" * 64).decode()
+    world.add_plugin(config, sign=False)
+    assert "expected 3309" in only_error(world)
+
+
+def test_signature_not_base64_refused(world):
+    config = world.plugin_config()
+    config["builds"][0]["signature"] = "%" * ps.SIGNATURE_BYTES
+    world.add_plugin(config, sign=False)
+    assert "not valid base64" in only_error(world)
 
 
 def test_signed_by_mismatch(world):
@@ -321,26 +390,36 @@ def test_plugin_without_publisher_key_fails(world):
     assert "not the official Reeve key" in only_error(world)
 
 
-def test_publisher_key_must_be_the_official_one(monkeypatch):
-    other = Ed25519PrivateKey.generate()
-    block = {"publicKeyEd25519": public_b64(other), "signedBy": "reeve"}
+def test_publisher_key_must_be_the_official_one(world):
+    block = {"publicKeyMlDsa65": world.other_signer.public_b64, "signedBy": "reeve"}
     errors = vi.verify({"entries": [], "publisher": block}, {"publisher": block})
     assert errors == ["publisher in sources.json is not the official Reeve key signed by 'reeve'"]
 
 
-def test_official_key_constant_and_signed_by():
-    assert vi.OFFICIAL_PUBLIC_KEY == "cBRVRW8USjsP1GEff8x7fynepDJlyamt4Y05VY2//I8="
-    assert vi.OFFICIAL_SIGNED_BY == "reeve"
-    assert vi.official_key() is not None
+def test_old_publisher_key_member_refused(world):
+    block = {"publicKeyEd25519": "cBRVRW8USjsP1GEff8x7fynepDJlyamt4Y05VY2//I8=", "signedBy": "reeve"}
+    assert vi.verify({"entries": [], "publisher": block}, {"publisher": block})
+
+
+def test_repository_publisher_blocks_are_the_official_ones():
+    sources = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
+    index = json.loads((ROOT / "index.json").read_text(encoding="utf-8"))
+    assert vi.official_publisher_mismatch(sources) is None
+    assert vi.publisher_mismatch(index, sources) is None
+    assert bi.build_publisher_block(sources) == index["publisher"]
+
+
+def test_official_key_is_a_valid_ml_dsa_65_key_size():
+    ps.check_public_key(vi.official_key())
 
 
 def test_signed_by_other_than_official_refused(monkeypatch):
-    block = {"publicKeyEd25519": vi.OFFICIAL_PUBLIC_KEY, "signedBy": "someone"}
+    block = {"publicKeyMlDsa65": vi.OFFICIAL_PUBLIC_KEY, "signedBy": "someone"}
     assert vi.verify({"entries": [], "publisher": block}, {"publisher": block})
 
 
 def test_garbage_config_is_an_error_not_a_traceback(world):
-    world.add_plugin({"version": "1.0.0", "dllAssetName": "p.dll", "builds": [5]})
+    world.add_plugin({"version": "1.0.0", "dllAssetName": "p.dll", "builds": [5]}, sign=False)
     assert "builds[0]" in only_error(world)
 
 
@@ -561,12 +640,19 @@ def test_layer_media_type_prefix_is_case_insensitive(world):
 
 
 @pytest.mark.parametrize("field,value", [
-    ("sha256", "a" * 64), ("signature", "x"), ("minBackendVersion", "1.0.0"), ("compatibility", {}),
-    ("MinBackendVersion", "1.0.0"),
+    ("sha256", "a" * 64), ("signature", "x"), ("minSdkVersion", "1.4.0"), ("compatibility", {}),
+    ("MinSdkVersion", "1.4.0"),
 ])
 def test_top_level_field_beside_builds_refused(world, field, value):
     world.add_plugin(world.plugin_config(**{field: value}))
     assert "beside the top-level" in only_error(world)
+
+
+@pytest.mark.parametrize("field", ["minBackendVersion", "MinBackendVersion"])
+def test_top_level_backend_floor_beside_builds_refused_with_the_rename(world, field):
+    world.add_plugin(world.plugin_config(**{field: "1.1.0"}))
+    error = only_error(world)
+    assert "minBackendVersion" in error and "minSdkVersion" in error and "SDK 1.4.0" in error
 
 
 def test_wasm_loader_with_builds_refused(world):
@@ -592,23 +678,54 @@ def test_bad_target_framework_refused(world, framework):
 def test_duplicate_target_framework_refused(world):
     config = world.plugin_config()
     config["builds"].append(dict(config["builds"][0]))
-    world.add_plugin(config)
+    world.add_plugin(config, sign=False)
     assert "two builds declare" in only_error(world)
 
 
-@pytest.mark.parametrize("floor", [5, "abc", "1.2.3.4", ""])
-def test_bad_min_backend_version_refused(world, floor):
+def test_build_backend_floor_refused_with_the_rename(world):
     config = world.plugin_config()
-    config["builds"][0]["minBackendVersion"] = floor
+    config["builds"][0]["minBackendVersion"] = "1.1.0"
+    world.add_plugin(config)
+    error = only_error(world)
+    assert "builds[0]" in error and "minBackendVersion" in error and "minSdkVersion" in error
+
+
+def test_build_backend_floor_refused_beside_the_sdk_floor(world):
+    config = world.plugin_config()
+    config["builds"][0]["minBackendVersion"] = "1.1.0"
+    config["builds"][0]["minSdkVersion"] = "1.4.0"
     world.add_plugin(config)
     assert "minBackendVersion" in only_error(world)
 
 
-def test_valid_min_backend_version_accepted(world):
+def test_build_without_sdk_floor_refused(world):
     config = world.plugin_config()
-    config["builds"][0]["minBackendVersion"] = "v1.2-rc.1"
+    del config["builds"][0]["minSdkVersion"]
+    world.add_plugin(config)
+    assert "declares no 'minSdkVersion'" in only_error(world)
+
+
+@pytest.mark.parametrize("floor", [5, "abc", "1.2.3.4", "", "1.0.2147483648"])
+def test_bad_sdk_floor_refused(world, floor):
+    config = world.plugin_config()
+    config["builds"][0]["minSdkVersion"] = floor
+    world.add_plugin(config)
+    assert "minSdkVersion" in only_error(world)
+
+
+def test_valid_sdk_floor_accepted(world):
+    config = world.plugin_config()
+    config["builds"][0]["minSdkVersion"] = "v1.2-rc.1"
     world.add_plugin(config)
     assert world.errors() == []
+
+
+@pytest.mark.parametrize("declared", ["", "A" * 64, "abc", 5])
+def test_malformed_declared_manifest_digest_refused(world, declared):
+    config = world.plugin_config()
+    config["builds"][0]["manifestSha256"] = declared
+    world.add_plugin(config, sign=False)
+    assert "manifestSha256" in only_error(world)
 
 
 def test_http_exception_in_blob_fetch_is_a_verify_error(monkeypatch):
@@ -638,7 +755,7 @@ def test_duplicate_json_keys_refused():
 
 def test_duplicate_key_in_config_blob_is_an_entry_error(world):
     world.add_plugin()
-    config_bytes = json.dumps(world.plugin_config()).encode()
+    config_bytes = world.config_bytes
     doubled = b'{"version": "9", ' + config_bytes[1:]
     url = next(u for u in world.net.blobs if u.endswith(sha(config_bytes)))
     del world.net.blobs[url]
@@ -708,36 +825,76 @@ def test_plugin_config_keys_equal_ignoring_case_refused(world):
     assert "duplicate key" in only_error(world)
 
 
-def flat_config(world, **extra):
-    digest = sha(DLL)
-    return {"version": "1.0.0", "dllAssetName": "p.dll", "sha256": digest,
-            "signature": sign(world.private, digest), **extra}
+@pytest.mark.parametrize("floor", ["abc", "1.2.3.4", "2147483648", "1.99999999999", "1.2.2147483648-rc", "", 5, None])
+def test_flat_plugin_bad_sdk_floor_refused(world, floor):
+    world.add_plugin(world.flat_config(minSdkVersion=floor), {"p.dll": DLL})
+    assert "minSdkVersion" in only_error(world)
 
 
-@pytest.mark.parametrize("floor", ["abc", "1.2.3.4", "2147483648", "1.99999999999", "1.2.2147483648-rc"])
-def test_flat_plugin_bad_min_backend_version_refused(world, floor):
-    world.add_plugin(flat_config(world, minBackendVersion=floor), {"p.dll": DLL})
-    assert "minBackendVersion" in only_error(world)
+def test_flat_plugin_without_sdk_floor_refused(world):
+    config = world.flat_config()
+    del config["minSdkVersion"]
+    world.add_plugin(config, {"p.dll": DLL})
+    assert "declares no 'minSdkVersion'" in only_error(world)
 
 
-def test_flat_plugin_bad_min_backend_version_refused_in_any_case(world):
-    world.add_plugin(flat_config(world, MinBackendVersion="abc"), {"p.dll": DLL})
-    assert "minBackendVersion" in only_error(world)
+@pytest.mark.parametrize("field", ["minBackendVersion", "MinBackendVersion"])
+@pytest.mark.parametrize("floor", ["1.1.0", "abc", None])
+def test_flat_plugin_backend_floor_refused_with_the_rename(world, field, floor):
+    world.add_plugin(world.flat_config(**{field: floor}), {"p.dll": DLL})
+    error = only_error(world)
+    assert "minBackendVersion" in error and "minSdkVersion" in error
 
 
-def test_flat_plugin_bad_min_app_version_refused(world):
-    world.add_plugin(flat_config(world, compatibility={"minAppVersion": "x"}), {"p.dll": DLL})
-    assert "minAppVersion" in only_error(world)
+def test_flat_plugin_compatibility_block_refused(world):
+    world.add_plugin(world.flat_config(compatibility={"minAppVersion": "1.0.0"}), {"p.dll": DLL})
+    assert "compatibility" in only_error(world)
 
 
-@pytest.mark.parametrize("floor", ["2147483647.0.0", "v1.2-rc.1", "", "  ", 5, None])
-def test_flat_plugin_valid_or_ignored_min_backend_version_accepted(world, floor):
-    world.add_plugin(flat_config(world, minBackendVersion=floor), {"p.dll": DLL})
+def test_flat_plugin_accepts_a_floor_at_the_int32_limit(world):
+    world.add_plugin(world.flat_config(minSdkVersion="2147483647.0.0"), {"p.dll": DLL})
     assert world.errors() == []
 
 
-def test_listed_build_version_above_int32_refused(world):
-    config = world.plugin_config()
-    config["builds"][0]["minBackendVersion"] = "1.0.2147483648"
-    world.add_plugin(config)
-    assert "minBackendVersion" in only_error(world)
+def test_flat_floor_is_read_by_its_exact_name(world):
+    config = world.flat_config()
+    config["MinSdkVersion"] = config.pop("minSdkVersion")
+    world.add_plugin(config, {"p.dll": DLL})
+    assert "declares no 'minSdkVersion'" in only_error(world)
+
+
+@pytest.mark.parametrize("kind", [tarfile.SYMTYPE, tarfile.LNKTYPE])
+def test_plugin_layer_with_a_link_is_refused(world, kind):
+    layer = io.BytesIO()
+    with tarfile.open(fileobj=layer, mode="w") as archive:
+        info = tarfile.TarInfo("net11.0/p.dll")
+        info.size = len(DLL)
+        archive.addfile(info, io.BytesIO(DLL))
+        link = tarfile.TarInfo("net11.0/link.dll")
+        link.type = kind
+        link.linkname = "net11.0/p.dll"
+        archive.addfile(link)
+    with pytest.raises(vi.VerifyError, match="is a link"):
+        vi.tar_files(layer.getvalue(), refuse_links=True)
+    assert vi.tar_files(layer.getvalue())["net11.0/link.dll"] is None
+
+
+def test_plugin_with_a_link_in_its_layer_is_an_entry_error(world):
+    world.add_plugin(files={"net11.0/p.dll": DLL, "net11.0/link.dll": (tarfile.SYMTYPE, b"")})
+    assert "is a link" in only_error(world)
+
+
+def test_surrogate_in_an_unchecked_manifest_member_refused(world):
+    config = world.flat_config()
+    config["manifestSha256"] = "\ud800"
+    config["signature"] = world.signer.sign(b"x")
+    world.add_plugin(config, {"p.dll": DLL}, sign=False)
+    assert "surrogate" in only_error(world)
+
+
+def test_json_escaped_surrogate_in_the_config_text_refused(world):
+    config = world.sign(world.plugin_config(), {"net11.0/p.dll": DLL})
+    raw = json.dumps(config).replace('"signedBy": "reeve"', '"signedBy": "reeve", "note": "\\ud800"').encode()
+    assert b'"\\ud800"' in raw
+    world.add_plugin(config, sign=False, raw_config=raw)
+    assert "surrogate" in only_error(world)

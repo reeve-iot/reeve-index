@@ -2,8 +2,9 @@
 
 ## Requirements
 
-Python 3.10 or later. The builder uses only the standard library; the verifier and the tests need the packages
-in `.github/ci-requirements.txt`.
+Python 3.10 or later. The builder and the verifier use only the standard library; the tests need the packages in
+`.github/ci-requirements.txt`. The verifier and the tests run the `openssl` command line, version 3.5 or newer
+(Ubuntu 26.04), because plugin signatures are ML-DSA-65.
 
 ## Testing
 
