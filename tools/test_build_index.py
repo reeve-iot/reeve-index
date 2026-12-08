@@ -11,7 +11,7 @@ import pytest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_index as bi
 
-KEY = base64.b64encode(bytes(range(32))).decode()
+KEY = base64.b64encode(bytes(range(256)) * 7 + bytes(160)).decode()
 PLUGIN_CONFIG = "application/vnd.reeve.plugin.config.v1+json"
 WIDGET_CONFIG = "application/vnd.reeve.widget.config.v1+json"
 BLUEPRINT_URL = "https://raw.githubusercontent.com/reeve-iot/reeve-blueprints/main/reeve-blueprints.json"
@@ -66,7 +66,7 @@ def serve_plugin(http, path="reeve-iot/p", tags=("1.0.0",), body=None):
 
 def sources(**overrides):
     base = {
-        "publisher": {"name": "reeve", "publicKeyEd25519": KEY, "signedBy": "reeve"},
+        "publisher": {"name": "reeve", "publicKeyMlDsa65": KEY, "signedBy": "reeve"},
         "plugins": [{"id": "p", "repository": "ghcr.io/reeve-iot/p"}],
     }
     base.update(overrides)
@@ -398,18 +398,18 @@ def test_sources_not_object_refused():
 
 
 @pytest.mark.parametrize("publisher,message", [
-    ({}, "publicKeyEd25519"),
-    ({"publicKeyEd25519": ""}, "publicKeyEd25519"),
-    ({"publicKeyEd25519": 5}, "publicKeyEd25519"),
-    ({"publicKeyEd25519": "not base64!!"}, "not valid base64"),
-    ({"publicKeyEd25519": "AAAA"}, "32 bytes"),
-    ({"publicKeyEd25519": KEY, "name": ""}, "publisher.name"),
-    ({"publicKeyEd25519": KEY, "signedBy": 3}, "publisher.signedBy"),
+    ({}, "publicKeyMlDsa65"),
+    ({"publicKeyMlDsa65": ""}, "publicKeyMlDsa65"),
+    ({"publicKeyMlDsa65": 5}, "publicKeyMlDsa65"),
+    ({"publicKeyMlDsa65": "not base64!!"}, "not valid base64"),
+    ({"publicKeyMlDsa65": "AAAA"}, "1952 bytes"),
+    ({"publicKeyMlDsa65": KEY, "name": ""}, "publisher.name"),
+    ({"publicKeyMlDsa65": KEY, "signedBy": 3}, "publisher.signedBy"),
     ([], "must be an object"),
     ("x", "must be an object"),
-    ({"publicKeyEd25519": KEY, "extra": 1}, "unknown members"),
-    ({"publicKeyEd25519": KEY, "name": "n" * 201}, "publisher.name.*200"),
-    ({"publicKeyEd25519": KEY, "signedBy": "s" * 201}, "publisher.signedBy.*200"),
+    ({"publicKeyMlDsa65": KEY, "extra": 1}, "unknown members"),
+    ({"publicKeyMlDsa65": KEY, "name": "n" * 201}, "publisher.name.*200"),
+    ({"publicKeyMlDsa65": KEY, "signedBy": "s" * 201}, "publisher.signedBy.*200"),
 ])
 def test_publisher_validation(publisher, message):
     with pytest.raises(bi.BuildError, match=message):
@@ -417,7 +417,7 @@ def test_publisher_validation(publisher, message):
 
 
 def test_publisher_names_of_200_characters_accepted():
-    block = bi.build_publisher_block({"publisher": {"publicKeyEd25519": KEY, "name": "n" * 200, "signedBy": "s" * 200}})
+    block = bi.build_publisher_block({"publisher": {"publicKeyMlDsa65": KEY, "name": "n" * 200, "signedBy": "s" * 200}})
     assert len(block["name"]) == len(block["signedBy"]) == 200
 
 
@@ -426,12 +426,12 @@ def test_publisher_absent_is_none():
 
 
 def test_publisher_member_order():
-    block = bi.build_publisher_block({"publisher": {"signedBy": "s", "publicKeyEd25519": KEY, "name": "n"}})
-    assert list(block) == ["name", "publicKeyEd25519", "signedBy"]
+    block = bi.build_publisher_block({"publisher": {"signedBy": "s", "publicKeyMlDsa65": KEY, "name": "n"}})
+    assert list(block) == ["name", "publicKeyMlDsa65", "signedBy"]
 
 
 def test_publisher_declares_only_given_members():
-    assert bi.build_publisher_block({"publisher": {"publicKeyEd25519": KEY}}) == {"publicKeyEd25519": KEY}
+    assert bi.build_publisher_block({"publisher": {"publicKeyMlDsa65": KEY}}) == {"publicKeyMlDsa65": KEY}
 
 
 def test_build_output_order_and_sorting(http):
@@ -481,7 +481,7 @@ def test_all_errors_reported(http):
     http.add(tags_url("reeve-iot/bad1"), {"tags": ["latest"]})
     http.add(tags_url("reeve-iot/bad2"), b"", status=500)
     index, errors = bi.build(sources(
-        publisher={"publicKeyEd25519": "AAAA"},
+        publisher={"publicKeyMlDsa65": "AAAA"},
         plugins=[
             {"id": "ok", "repository": "ghcr.io/reeve-iot/ok"},
             {"id": "bad1", "repository": "ghcr.io/reeve-iot/bad1"},
@@ -493,7 +493,7 @@ def test_all_errors_reported(http):
     assert len(errors) == 4
     assert any("bad1" in e for e in errors)
     assert any("bad2" in e for e in errors)
-    assert any("32 bytes" in e for e in errors)
+    assert any("1952 bytes" in e for e in errors)
     assert any("blueprints" in e for e in errors)
 
 

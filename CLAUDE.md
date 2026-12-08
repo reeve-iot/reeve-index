@@ -20,6 +20,7 @@ python3 tools/build_index.py
 python3 tools/verify_index.py
 ```
 
+The verifier and the tests need `openssl` 3.5 or newer for ML-DSA-65.
 The tests are offline and replace every network call with fixtures. The builder and the verifier read `ghcr.io` and
 `raw.githubusercontent.com` anonymously. A daily workflow rebuilds and verifies the index and merges a refresh pull
 request on its own; [CONTRIBUTING.md](CONTRIBUTING.md#the-daily-refresh) explains it.

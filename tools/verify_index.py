@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
-import base64
-import binascii
 import hashlib
 import http.client
 import io
@@ -14,10 +12,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-
 import build_index as bi
+import plugin_signature as ps
 
 REGULAR_FILE_TYPES = (tarfile.REGTYPE, tarfile.AREGTYPE)
 INT32_MAX = 2**31 - 1
@@ -27,16 +23,18 @@ REDIRECT_STATUSES = frozenset({301, 302, 303, 307, 308})
 DIGEST_RE = re.compile(r"sha256:[0-9a-f]{64}")
 HEX_RE = re.compile(r"[0-9a-f]{64}")
 DLL_NAME_RE = re.compile(r"[A-Za-z0-9._-]+\.dll")
-SIGNATURE_BYTES = 64
-BUILD_PAYLOAD_PREFIX = "reeve-build-v1:"
 HOST_WRITTEN_TOP_LEVEL_FILES = frozenset({"reeve-plugin.json", ".artifact-sha256"})
 REEVE_LAYER_PREFIX = "application/vnd.reeve."
-OFFICIAL_PUBLIC_KEY = "cBRVRW8USjsP1GEff8x7fynepDJlyamt4Y05VY2//I8="
+OFFICIAL_PUBLIC_KEY = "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"
 OFFICIAL_SIGNED_BY = "reeve"
 FRAMEWORK_RE = re.compile(r"net([1-9][0-9]{0,2})\.0")
 SEMVER_RE = re.compile(r"[vV]?[0-9]+(\.[0-9]+){0,2}(-[^+]*)?(\+.*)?")
-TOP_LEVEL_BUILD_FIELDS = frozenset({"sha256", "signature", "minbackendversion", "compatibility"})
-BUILD_FIELDS = frozenset({"targetFramework", "sha256", "signature", "minBackendVersion"})
+TOP_LEVEL_BUILD_FIELDS = frozenset({"sha256", "signature", "minsdkversion", "minbackendversion", "compatibility"})
+BUILD_FIELDS = frozenset({"targetFramework", "sha256", "signature", "manifestSha256", "minSdkVersion"})
+BACKEND_FLOOR_REFUSAL = (
+    "{label} declares 'minBackendVersion', the floor of a release built before Reeve SDK 1.4.0, which the current "
+    "Reeve refuses; publish a release built with Reeve SDK 1.4.0 or later, which declares 'minSdkVersion'"
+)
 
 
 class VerifyError(Exception):
@@ -185,8 +183,12 @@ def select_layer(manifest: dict) -> dict:
     return layer
 
 
-def official_key() -> Ed25519PublicKey:
-    return Ed25519PublicKey.from_public_bytes(base64.b64decode(OFFICIAL_PUBLIC_KEY, validate=True))
+def official_key() -> str:
+    try:
+        ps.check_public_key(OFFICIAL_PUBLIC_KEY)
+    except ps.SignatureError as e:
+        raise VerifyError(f"official public key: {e}") from e
+    return OFFICIAL_PUBLIC_KEY
 
 
 def _normalise_hash(value, label: str) -> str:
@@ -214,13 +216,33 @@ def build_digest(build: dict[str, bytes]) -> str:
     return hashlib.sha256(listing).hexdigest()
 
 
-def verify_build(build, files: dict, dll_name: str, key: Ed25519PublicKey, label: str, listed: bool) -> None:
+def _signature_text(build: dict, label: str) -> str:
+    signature = build.get("signature")
+    if not isinstance(signature, str) or not signature:
+        raise VerifyError(f"{label}: unsigned build")
+    return signature
+
+
+def _check_signature(key: str, payload: bytes, signature: str, declared, actual_manifest_digest: str, label: str) -> None:
+    try:
+        verified = ps.verify(key, payload, signature)
+    except ps.SignatureError as e:
+        raise VerifyError(f"{label}: {e}") from e
+    if verified:
+        return
+    if isinstance(declared, str) and declared != actual_manifest_digest:
+        raise VerifyError(f"{label}: the manifest was changed after it was signed: its digest differs from the one the signer declared")
+    raise VerifyError(f"{label}: signature does not verify with the publisher key")
+
+
+def verify_build(build, files: dict, dll_name: str, key: str, label: str, listed: bool, manifest_text: str) -> None:
     build = _object(build, label)
     if listed:
         framework = _string(build.get("targetFramework"), f"{label} targetFramework")
         member = f"{framework}/{dll_name}"
         prefix = f"{framework}/"
     else:
+        framework = None
         member = dll_name
         prefix = ""
     dll = _regular_member(files, member)
@@ -230,26 +252,19 @@ def verify_build(build, files: dict, dll_name: str, key: Ed25519PublicKey, label
     actual = hashlib.sha256(dll).hexdigest()
     if actual != expected:
         raise VerifyError(f"{label}: sha256 of {member} is {actual}, config says {expected}")
-    signature_text = build.get("signature")
-    if not isinstance(signature_text, str) or not signature_text:
-        raise VerifyError(f"{label}: unsigned build")
-    try:
-        signature = base64.b64decode(signature_text, validate=True)
-    except (binascii.Error, ValueError):
-        raise VerifyError(f"{label}: signature is not base64") from None
-    if len(signature) != SIGNATURE_BYTES:
-        raise VerifyError(f"{label}: signature is {len(signature)} bytes, expected {SIGNATURE_BYTES}")
+    signature = _signature_text(build, label)
     contents = build_files(files, prefix)
-    payloads = [(BUILD_PAYLOAD_PREFIX + build_digest(contents)).encode("utf-8")]
-    if list(contents) == [dll_name]:
-        payloads.append(actual.encode("utf-8"))
-    for payload in payloads:
-        try:
-            key.verify(signature, payload)
-            return
-        except InvalidSignature:
-            continue
-    raise VerifyError(f"{label}: signature does not verify with the publisher key")
+    if not listed and list(contents) != [dll_name]:
+        raise VerifyError(
+            f"{label}: a config without builds signs its single file only, but the layer holds other files; "
+            "publish the plugin with builds"
+        )
+    try:
+        manifest_digest = ps.manifest_digest(manifest_text, framework)
+    except ps.SignatureError as e:
+        raise VerifyError(f"{label}: {e}") from e
+    payload = ps.build_payload(build_digest(contents), manifest_digest) if listed else ps.file_payload(actual, manifest_digest)
+    _check_signature(key, payload, signature, build.get("manifestSha256"), manifest_digest, label)
 
 
 def _semver_ok(value: str) -> bool:
@@ -264,15 +279,26 @@ def _get_ignoring_case(mapping: dict, name: str):
     return next((value for key, value in mapping.items() if key.lower() == name.lower()), None)
 
 
+def _has_ignoring_case(mapping: dict, name: str) -> bool:
+    return any(key.lower() == name.lower() for key in mapping)
+
+
+def _check_sdk_floor(floor, label: str) -> None:
+    if floor is None:
+        raise VerifyError(
+            f"{label} declares no 'minSdkVersion', so the release was built before Reeve SDK 1.4.0, which the "
+            "current Reeve refuses"
+        )
+    if not isinstance(floor, str) or not _semver_ok(floor):
+        raise VerifyError(f"{label} minSdkVersion {floor!r} is not a version")
+
+
 def check_flat_floors(config: dict) -> None:
-    floor = _get_ignoring_case(config, "minBackendVersion")
-    if isinstance(floor, str) and floor.strip() and not _semver_ok(floor):
-        raise VerifyError(f"config minBackendVersion {floor!r} is not a version")
-    compatibility = _get_ignoring_case(config, "compatibility")
-    if isinstance(compatibility, dict):
-        app = _get_ignoring_case(compatibility, "minAppVersion")
-        if isinstance(app, str) and app.strip() and not _semver_ok(app):
-            raise VerifyError(f"config compatibility.minAppVersion {app!r} is not a version")
+    if _has_ignoring_case(config, "minBackendVersion"):
+        raise VerifyError(BACKEND_FLOOR_REFUSAL.format(label="config"))
+    if _has_ignoring_case(config, "compatibility"):
+        raise VerifyError("config declares a 'compatibility' block; a plugin carries no application version range")
+    _check_sdk_floor(_get_ignoring_case(config, "minSdkVersion"), "config")
 
 
 def check_build_list(config: dict, builds) -> None:
@@ -280,6 +306,8 @@ def check_build_list(config: dict, builds) -> None:
     if isinstance(loader, str) and loader.strip().lower() == "wasm":
         raise VerifyError("builds is not allowed on a WebAssembly manifest")
     for field in config:
+        if field.lower() == "minbackendversion":
+            raise VerifyError(BACKEND_FLOOR_REFUSAL.format(label="config"))
         if field.lower() in TOP_LEVEL_BUILD_FIELDS:
             raise VerifyError(f"builds cannot be declared beside the top-level {field!r}")
     if not isinstance(builds, list) or not builds:
@@ -288,6 +316,8 @@ def check_build_list(config: dict, builds) -> None:
     for position, build in enumerate(builds):
         label = f"builds[{position}]"
         build = _object(build, label)
+        if "minBackendVersion" in build:
+            raise VerifyError(BACKEND_FLOOR_REFUSAL.format(label=label))
         for field in build:
             if field not in BUILD_FIELDS:
                 raise VerifyError(f"{label} declares the unknown field {field!r}")
@@ -297,12 +327,13 @@ def check_build_list(config: dict, builds) -> None:
         if framework in frameworks:
             raise VerifyError(f"two builds declare targetFramework {framework!r}")
         frameworks.add(framework)
-        floor = build.get("minBackendVersion")
-        if floor is not None and (not isinstance(floor, str) or not _semver_ok(floor)):
-            raise VerifyError(f"{label} minBackendVersion {floor!r} is not a version")
+        declared = build.get("manifestSha256")
+        if declared is not None and (not isinstance(declared, str) or not HEX_RE.fullmatch(declared)):
+            raise VerifyError(f"{label} manifestSha256 is not 64 lower-case hex digits")
+        _check_sdk_floor(build.get("minSdkVersion"), label)
 
 
-def verify_plugin_config(config: dict, entry: dict, files: dict, key: Ed25519PublicKey) -> None:
+def verify_plugin_config(config: dict, entry: dict, files: dict, key: str, manifest_text: str) -> None:
     if config.get("version") != entry["version"]:
         raise VerifyError(f"config version {config.get('version')!r} differs from entry version {entry['version']!r}")
     dll_name = config.get("dllAssetName")
@@ -316,10 +347,10 @@ def verify_plugin_config(config: dict, entry: dict, files: dict, key: Ed25519Pub
         builds = config["builds"]
         check_build_list(config, builds)
         for position, build in enumerate(builds):
-            verify_build(build, files, dll_name, key, f"builds[{position}]", True)
+            verify_build(build, files, dll_name, key, f"builds[{position}]", True, manifest_text)
     else:
         check_flat_floors(config)
-        verify_build(config, files, dll_name, key, "config", False)
+        verify_build(config, files, dll_name, key, "config", False, manifest_text)
 
 
 def verify_widget_config(config: dict, entry: dict, files: dict) -> None:
@@ -334,7 +365,7 @@ def verify_widget_config(config: dict, entry: dict, files: dict) -> None:
         _regular_member(files, _string(name, "config file name"))
 
 
-def verify_oci(entry: dict, key: Ed25519PublicKey) -> None:
+def verify_oci(entry: dict, key: str) -> None:
     ref = _string(entry.get("ref"), "ref")
     repository, _, tag = ref.rpartition(":")
     if not bi.SOURCE_REPOSITORY_RE.fullmatch(repository):
@@ -353,13 +384,21 @@ def verify_oci(entry: dict, key: Ed25519PublicKey) -> None:
     if actual != digest:
         raise VerifyError(f"manifest digest is {actual}, index says {digest}")
     manifest = _object(_load_json(body, "manifest"), "manifest")
-    config = _object(_load_json(fetch_descriptor_blob(path, manifest.get("config"), "config"), "config"), "config")
+    config_body = fetch_descriptor_blob(path, manifest.get("config"), "config")
+    config = _object(_load_json(config_body, "config"), "config")
     layer = fetch_descriptor_blob(path, select_layer(manifest), "layer")
     files = tar_files(layer)
     if entry["type"] == "plugin":
-        verify_plugin_config(config, entry, files, key)
+        verify_plugin_config(config, entry, files, key, _manifest_text(config_body))
     else:
         verify_widget_config(config, entry, files)
+
+
+def _manifest_text(body: bytes) -> str:
+    try:
+        return body.decode("utf-8")
+    except UnicodeDecodeError as e:
+        raise VerifyError(f"config is not UTF-8: {e}") from None
 
 
 def _raw_get(url: str) -> bytes:
@@ -397,7 +436,7 @@ def verify_blueprint(entry: dict, catalogues: dict) -> None:
         raise VerifyError(f"file {file!r} hashes to {actual}, catalogue says {item['checksum']}")
 
 
-def verify_entry(entry, key: Ed25519PublicKey, catalogues: dict) -> None:
+def verify_entry(entry, key: str, catalogues: dict) -> None:
     entry = _object(entry, "entry")
     _string(entry.get("id"), "id")
     kind, source = _string(entry.get("type"), "type"), entry.get("source")
@@ -413,7 +452,7 @@ def publisher_mismatch(index: dict, sources: dict) -> str | None:
     def pair(document):
         block = document.get("publisher")
         block = block if isinstance(block, dict) else {}
-        return tuple(v.strip() if isinstance(v, str) else v for v in (block.get("publicKeyEd25519"), block.get("signedBy")))
+        return tuple(v.strip() if isinstance(v, str) else v for v in (block.get("publicKeyMlDsa65"), block.get("signedBy")))
 
     if pair(index) != pair(sources):
         return "publisher in index.json differs from publisher in sources.json"
@@ -423,7 +462,7 @@ def publisher_mismatch(index: dict, sources: dict) -> str | None:
 def official_publisher_mismatch(sources: dict) -> str | None:
     block = sources.get("publisher")
     block = block if isinstance(block, dict) else {}
-    found = tuple(v.strip() if isinstance(v, str) else v for v in (block.get("publicKeyEd25519"), block.get("signedBy")))
+    found = tuple(v.strip() if isinstance(v, str) else v for v in (block.get("publicKeyMlDsa65"), block.get("signedBy")))
     if found != (OFFICIAL_PUBLIC_KEY, OFFICIAL_SIGNED_BY):
         return "publisher in sources.json is not the official Reeve key signed by 'reeve'"
     return None

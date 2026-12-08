@@ -8,7 +8,7 @@ This page describes `sources.json`, how the builder resolves it, and the `index.
 {
   "publisher": {
     "name": "reeve",
-    "publicKeyEd25519": "cBRVRW8USjsP1GEff8x7fynepDJlyamt4Y05VY2//I8=",
+    "publicKeyMlDsa65": "<base64 of 1952 bytes>",
     "signedBy": "reeve"
   },
   "plugins": [
@@ -25,7 +25,7 @@ This page describes `sources.json`, how the builder resolves it, and the `index.
 
 | Key | Meaning |
 |---|---|
-| `publisher` | Optional. The key Reeve offers the operator as a candidate for the plugin repositories this index creates. `publicKeyEd25519` is required: base64 of a 32-byte Ed25519 public key. `name` and `signedBy` are optional, at most 200 characters each |
+| `publisher` | Optional. The key Reeve offers the operator as a candidate for the plugin repositories this index creates. `publicKeyMlDsa65` is required: base64 of the 1952 raw bytes of an ML-DSA-65 public key. `name` and `signedBy` are optional, at most 200 characters each |
 | `plugins` | Plugins published as OCI artifacts. Each item has exactly `id` and `repository` |
 | `widgets` | Widgets published as OCI artifacts, one repository per widget. Each item has exactly `id` and `repository` |
 | `blueprints` | Blueprint repositories. Each item has `repo` and an optional `ref` (branch, default `main`) |
@@ -58,7 +58,7 @@ per blueprint it lists.
   "schemaVersion": 1,
   "publisher": {
     "name": "reeve",
-    "publicKeyEd25519": "cBRVRW8USjsP1GEff8x7fynepDJlyamt4Y05VY2//I8=",
+    "publicKeyMlDsa65": "<base64 of 1952 bytes>",
     "signedBy": "reeve"
   },
   "entries": [
@@ -111,7 +111,7 @@ What Reeve does with an entry:
 
 `python3 tools/verify_index.py` checks `index.json` against what is published, the way Reeve checks it on
 install. It never writes files. It refuses to run unless `publisher` in `sources.json` is Reeve's official key
-(`cBRVRW8USjsP1GEff8x7fynepDJlyamt4Y05VY2//I8=`, signed by `reeve`), and `publisher` in `index.json` must equal it.
+(the `publicKeyMlDsa65` in this repository's `sources.json`, signed by `reeve`), and `publisher` in `index.json` must equal it.
 Config blobs, manifests and blueprint catalogues are refused when a JSON object repeats a key.
 
 - Plugin and widget: the manifest of the listed tag hashes to `digest`. It has exactly one layer, whose media type
@@ -121,16 +121,29 @@ Config blobs, manifests and blueprint catalogues are refused when a JSON object 
   member name is a clean relative path (no leading `/` or `./`, no `\`, no empty, `.` or `..` segment) and no name
   appears twice.
 - Plugin config: `version` equals the entry's, `dllAssetName` is a plain `.dll` file name, and `signedBy`, when
-  present, is `reeve`. With `builds`, the manifest is not WebAssembly (`loader` is not `wasm`), there is no
-  top-level `sha256`, `signature`, `minBackendVersion` or `compatibility`, each build has only `targetFramework`,
-  `sha256`, `signature` and `minBackendVersion`, each `targetFramework` is `netN.0` with N from 1 to 999, and no
-  two builds share one. Every build is signed. The DLL named by `dllAssetName` (under `<targetFramework>/` for a
-  build list) is a regular file in the layer and its sha256 equals the build's `sha256`. The Ed25519 signature verifies with the
-  official key over `reeve-build-v1:` followed by the build digest: the lower-case hex SHA-256 of a listing with one
-  line `<sha256 hex>  <path>` per regular file of the build (the files under `<targetFramework>/`, or the whole
-  layer for a flat config; paths relative to the build, `/` separated, ordered by UTF-8 bytes, without a top-level
-  `reeve-plugin.json` or `.artifact-sha256`). A signature over the DLL's hex sha256 alone is accepted only when the
-  DLL is the build's only file.
+  present, is `reeve`. A plugin declares the lowest Reeve SDK version it runs on as `minSdkVersion`, a version in
+  every build (at the top level of a config without `builds`). `minBackendVersion` is refused wherever it appears:
+  it marks a release built before Reeve SDK 1.4.0, which the current Reeve refuses, and so does a `compatibility`
+  block in a config without `builds`. With `builds`, the manifest is not WebAssembly (`loader` is not `wasm`), there is
+  no top-level `sha256`, `signature`, `minSdkVersion`, `minBackendVersion` or `compatibility`, each build has only
+  `targetFramework`, `sha256`, `signature`, `manifestSha256` (64 lower-case hex digits, when present) and
+  `minSdkVersion`, each `targetFramework` is `netN.0` with N from 1 to 999, and no two builds share one. Every build
+  is signed. The DLL named by `dllAssetName` (under `<targetFramework>/` for a build list) is a regular file in the
+  layer and its sha256 equals the build's `sha256`.
+- Plugin signature: the config blob is the manifest, decoded as UTF-8 without a byte order mark. The manifest digest
+  is the lower-case hex SHA-256 of its RFC 8785 (JCS) canonical JSON, taken after the top-level `signature` and
+  `manifestSha256` are removed and, for a build, `builds` is replaced by an array that holds only that build's entry
+  without its `signature` and `manifestSha256`; so the signature covers every other top-level field and the build's
+  own `minSdkVersion`, `targetFramework` and `sha256`, and nothing of the other builds. A number that is not an
+  integer within ±2^53, a member name repeated anywhere and nesting deeper than 64 levels are refused. The ML-DSA-65
+  signature (FIPS 204, pure mode, empty context; 3309 bytes, base64) verifies with the official key over the UTF-8
+  text `reeve-build-v2:<build digest>:<manifest digest>`. The build digest is the lower-case hex SHA-256 of a listing
+  with one line `<sha256 hex>  <path>` per regular file of the build (the files under `<targetFramework>/`; paths
+  relative to the build, `/` separated, ordered by UTF-8 bytes, without a top-level `reeve-plugin.json` or
+  `.artifact-sha256`). A config without `builds` signs `reeve-file-v2:<sha256 hex of the DLL>:<manifest digest>`
+  and its layer may hold no file besides the DLL. When a signature fails and the manifest digest differs from
+  `manifestSha256`, the error says the manifest was changed after it was signed. The verification runs the
+  `openssl` command line (3.5 or newer), which is the only external tool the verifier needs.
 - Widget config: `id` and `version` equal the entry's, and `manifestFile` and every `bundleFiles` item are regular
   files in the layer.
 - Blueprint: the catalogue at `repo` and `ref` lists the id with the entry's `version` and a `checksum` equal to
@@ -159,5 +172,5 @@ was none.
 | `blueprints <repo>: ... HTTP 404` | The branch or the `reeve-blueprints.json` at the repository root does not exist |
 | `blueprints <repo>: ... blueprints[<n>] needs non-blank id, version and checksum` | The blueprint catalogue is malformed |
 | `duplicate entry <type> <id>` | Two sources give the same id for one type |
-| `sources.json 'publisher' ...` | The publisher block is not an object, has an unknown member, a `name` or `signedBy` over 200 characters, or a key that is missing, not base64 or not 32 bytes |
+| `sources.json 'publisher' ...` | The publisher block is not an object, has an unknown member, a `name` or `signedBy` over 200 characters, or a key that is missing, not base64 or not 1952 bytes |
 | `...: redirect to ... refused` | A registry or GitHub answered with a redirect. The builder does not follow redirects |
