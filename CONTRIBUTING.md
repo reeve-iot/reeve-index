@@ -73,6 +73,11 @@ Open a pull request against `main`. CI runs the tests and checks that `sources.j
 JSON. Every change to `main` goes through a pull request. Refresh pull requests are merged by the workflow,
 other pull requests by a maintainer after review.
 
+CodeRabbit reviews a pull request once, when it is opened against `main`. Later pushes are not reviewed automatically:
+comment `@coderabbitai review` to review the commits since the last review, or `@coderabbitai full review` to review the
+whole change again. Pull requests from Renovate and `github-actions[bot]`, which include the daily refresh, are skipped.
+Its settings live in `.coderabbit.yaml`.
+
 ## Releases
 
 There are none. Reeve reads `index.json` from `main`, so a merged change is live for every installation at its
