@@ -145,9 +145,9 @@
       "type": "plugin",
       "id": "matter",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-plugin-matter:2.1.4",
-      "version": "2.1.4",
-      "digest": "sha256:384c5e799e113e172bf9019fb4f4123a14d06c75d6c80e3b5ae6402644df1d8b"
+      "ref": "ghcr.io/reeve-iot/reeve-plugin-matter:2.2.0",
+      "version": "2.2.0",
+      "digest": "sha256:9f88fcbbb6d2c4b9a0b5e34aabf2d125aee2017d5096081cd7d4f826ae63bf0b"
     },
     {
       "type": "plugin",
