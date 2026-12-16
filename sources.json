@@ -18,6 +18,10 @@
       "repository": "ghcr.io/reeve-iot/reeve-common-plugins/cast"
     },
     {
+      "id": "csharp-script",
+      "repository": "ghcr.io/reeve-iot/reeve-common-plugins/csharp-script"
+    },
+    {
       "id": "discord-webhook",
       "repository": "ghcr.io/reeve-iot/reeve-common-plugins/discord-webhook"
     },

@@ -95,6 +95,14 @@
     },
     {
       "type": "plugin",
+      "id": "csharp-script",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/csharp-script:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:1ac23350d06dd0ac750d43909af6c8b6fad0e17bc9128f7f5f66dbedc048deef"
+    },
+    {
+      "type": "plugin",
       "id": "discord-webhook",
       "source": "oci",
       "ref": "ghcr.io/reeve-iot/reeve-common-plugins/discord-webhook:1.5.0",
