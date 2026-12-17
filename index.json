@@ -161,9 +161,9 @@
       "type": "plugin",
       "id": "midea-ac",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/midea-ac:1.5.0",
-      "version": "1.5.0",
-      "digest": "sha256:022c166065bb022cecdc60c8cc9c4730e1647b7a61006eb29a97c6bd53adb27e"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/midea-ac:1.5.1",
+      "version": "1.5.1",
+      "digest": "sha256:37d6462b901b10bf4bfa6b249400361687eb6c154ba05e467f0640816e0bc2a1"
     },
     {
       "type": "plugin",
