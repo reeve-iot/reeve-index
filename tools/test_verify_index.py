@@ -1021,10 +1021,15 @@ def test_native_manifest_without_builds_refused(world):
     assert "without 'builds'" in only_error(world)
 
 
-@pytest.mark.parametrize("name", ["../p", "bin/p", "", "..", "p q", 5, None])
+@pytest.mark.parametrize("name", ["../p", "bin/p", "", ".p", "..", "p q", "p\n", 5, None])
 def test_invalid_executable_name_refused(world, name):
     world.add_native_plugin(world.native_config(executable=name))
     assert "config executable" in only_error(world)
+
+
+def test_native_manifest_with_a_deployment_refused(world):
+    world.add_native_plugin(world.native_config(deployment={}))
+    assert "'deployment'" in only_error(world)
 
 
 def test_native_build_without_its_description_refused(world):

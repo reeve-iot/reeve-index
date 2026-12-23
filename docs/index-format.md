@@ -125,8 +125,8 @@ Config blobs, manifests and blueprint catalogues are refused when a JSON object 
   member name is a clean relative path (no leading `/` or `./`, no `\`, no empty, `.` or `..` segment) and no name
   appears twice.
 - Plugin config: `version` equals the entry's, and `signedBy`, when present, is `reeve`. The config declares exactly one
-  of `dllAssetName`, a plain `.dll` file name, for a .NET plugin and `executable`, a plain file name, for a native
-  plugin. A native plugin always has `builds`. A plugin declares the lowest Reeve SDK version it runs on as
+  of `dllAssetName`, a plain `.dll` file name, for a .NET plugin and `executable`, a plain file name without a leading
+  dot, for a native plugin. A native plugin always has `builds` and never a `deployment`. A plugin declares the lowest Reeve SDK version it runs on as
   `minSdkVersion`, a version in every build (at the top level of a config without `builds`). `minBackendVersion` is
   refused wherever it appears: it marks a release built before Reeve SDK 1.4.0, which the current Reeve refuses, and so
   does a `compatibility` block in a config without `builds`.

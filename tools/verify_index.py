@@ -50,7 +50,7 @@ DOTNET = PluginKind(
     "targetFramework", re.compile(r"net([1-9][0-9]{0,2})\.0"), "of the form netN.0 with N below 1000",
 )
 NATIVE = PluginKind(
-    "executable", re.compile(r"(?!\.{1,2}$)[A-Za-z0-9._-]+"), "a plain file name",
+    "executable", re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]*"), "a plain file name without a leading dot",
     "runtimeIdentifier", re.compile(r"linux-(x64|arm64)"), "linux-x64 or linux-arm64",
 )
 NATIVE_DESCRIPTION_FILE = "reeve-native.json"
@@ -379,6 +379,8 @@ def plugin_kind(config: dict) -> PluginKind:
     entry_name = config[kind.entry_member]
     if not isinstance(entry_name, str) or not kind.entry_re.fullmatch(entry_name):
         raise VerifyError(f"config {kind.entry_member} {entry_name!r} is not {kind.entry_rule}")
+    if kind is NATIVE and "deployment" in config:
+        raise VerifyError("config declares a 'deployment' beside 'executable'; a native plugin cannot deploy workloads")
     return kind
 
 
