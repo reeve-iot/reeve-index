@@ -16,10 +16,12 @@ import verify_index as vi
 PLUGIN_PATH = "reeve-iot/p"
 WIDGET_PATH = "reeve-iot/w"
 DLL = b"dll-bytes"
+EXECUTABLE = b"executable-bytes"
 BLUEPRINT_FILE = b'{"blueprint": true}'
 CATALOGUE_URL = "https://raw.githubusercontent.com/reeve-iot/reeve-blueprints/main/reeve-blueprints.json"
 FILE_URL = "https://raw.githubusercontent.com/reeve-iot/reeve-blueprints/main/blueprints/b.json"
 OTHER_HOST = "https://pkg-containers.githubusercontent.com/blob"
+RUNTIME_IDENTIFIERS = ("linux-x64", "linux-arm64")
 HOST_WRITTEN = ("reeve-plugin.json", ".artifact-sha256")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -34,6 +36,12 @@ def listing_digest(files, prefix):
         if name.startswith(prefix) and isinstance(content, bytes) and name[len(prefix):] not in HOST_WRITTEN
     )
     return sha("".join(f"{digest}  {name}\n" for name, digest in entries).encode())
+
+
+def native_files(*runtime_identifiers, **file_overrides):
+    description = {"schemaVersion": 1, "version": "1.0.0", "executable": "p", "declared": {}, **file_overrides}
+    return {f"{rid}/{name}": content for rid in runtime_identifiers or RUNTIME_IDENTIFIERS
+            for name, content in (("p", EXECUTABLE), ("reeve-native.json", json.dumps(description).encode()))}
 
 
 def tar_bytes(files):
@@ -118,16 +126,23 @@ class World:
     def flat_config(self, **extra):
         return {"version": "1.0.0", "dllAssetName": "p.dll", "sha256": sha(DLL), "minSdkVersion": "1.4.0", **extra}
 
+    def native_config(self, *runtime_identifiers, **overrides):
+        config = {"version": "1.0.0", "executable": "p", "signedBy": "reeve",
+                  "builds": [{"runtimeIdentifier": rid, "sha256": sha(EXECUTABLE), "minSdkVersion": "1.14.0"}
+                             for rid in runtime_identifiers or RUNTIME_IDENTIFIERS]}
+        config.update(overrides)
+        return config
+
     def sign(self, config, files, signed_files=None, signer=None):
         signer = signer or self.signer
         signed = signed_files if signed_files is not None else files
         text = json.dumps(config)
         if "builds" in config:
             for build in config["builds"]:
-                framework = build["targetFramework"]
-                digest = ps.manifest_digest(text, framework)
+                name = build.get("targetFramework") or build["runtimeIdentifier"]
+                digest = ps.manifest_digest(text, name)
                 build["manifestSha256"] = digest
-                build["signature"] = signer.sign(ps.build_payload(listing_digest(signed, framework + "/"), digest))
+                build["signature"] = signer.sign(ps.build_payload(listing_digest(signed, name + "/"), digest))
         else:
             digest = ps.manifest_digest(text)
             config["manifestSha256"] = digest
@@ -140,6 +155,10 @@ class World:
         if sign:
             self.sign(config, files, signed_files)
         return self.add_oci("plugin", PLUGIN_PATH, "p", config, files, **kw)
+
+    def add_native_plugin(self, config=None, files=None, **kw):
+        config = config if config is not None else self.native_config()
+        return self.add_plugin(config, files if files is not None else native_files(), **kw)
 
     def add_widget(self, config=None, files=None):
         config = config if config is not None else {"id": "w", "version": "1.0.0", "manifestFile": "manifest.json",
@@ -898,3 +917,142 @@ def test_json_escaped_surrogate_in_the_config_text_refused(world):
     assert b'"\\ud800"' in raw
     world.add_plugin(config, sign=False, raw_config=raw)
     assert "surrogate" in only_error(world)
+
+
+def test_valid_native_plugin_passes(world):
+    world.add_native_plugin()
+    assert world.errors() == []
+
+
+@pytest.mark.parametrize("rid", RUNTIME_IDENTIFIERS)
+def test_native_plugin_for_one_platform_passes(world, rid):
+    world.add_native_plugin(world.native_config(rid), native_files(rid))
+    assert world.errors() == []
+
+
+def test_native_signature_covers_every_file_of_the_build(world):
+    signed = native_files()
+    files = {**signed, "linux-arm64/lib/libx.so": b"x"}
+    world.add_native_plugin(files=files, signed_files=signed)
+    error = only_error(world)
+    assert "builds[1]" in error and "does not verify" in error
+
+
+def test_native_executable_hash_mismatch(world):
+    world.add_native_plugin(files={**native_files(), "linux-arm64/p": b"tampered"})
+    assert "sha256 of linux-arm64/p" in only_error(world)
+
+
+def test_native_build_without_its_executable_refused(world):
+    files = native_files()
+    del files["linux-x64/p"]
+    world.add_native_plugin(files=files)
+    assert "no member 'linux-x64/p'" in only_error(world)
+
+
+def test_native_manifest_changed_after_signing_names_the_manifest(world):
+    config = world.sign(world.native_config(), native_files())
+    config["builds"][1]["minSdkVersion"] = "1.0.0"
+    world.add_native_plugin(config, sign=False)
+    error = only_error(world)
+    assert "builds[1]" in error and "manifest was changed after it was signed" in error
+
+
+def test_signature_of_one_platform_does_not_cover_the_other(world):
+    config = world.sign(world.native_config(), native_files())
+    config["builds"][1]["signature"] = config["builds"][0]["signature"]
+    world.add_native_plugin(config, sign=False)
+    error = only_error(world)
+    assert "builds[1]" in error and "does not verify" in error
+
+
+def test_manifest_with_an_executable_and_a_dll_refused(world):
+    world.add_native_plugin(world.native_config(dllAssetName="p.dll"))
+    error = only_error(world)
+    assert "'dllAssetName'" in error and "'executable'" in error
+
+
+def test_manifest_with_neither_an_executable_nor_a_dll_refused(world):
+    config = world.native_config()
+    del config["executable"]
+    world.add_native_plugin(config)
+    error = only_error(world)
+    assert "'dllAssetName'" in error and "'executable'" in error
+
+
+def test_framework_build_beside_an_executable_refused(world):
+    config = world.native_config("linux-x64")
+    config["builds"].append({"targetFramework": "net11.0", "sha256": sha(EXECUTABLE), "minSdkVersion": "1.14.0"})
+    world.add_native_plugin(config, {**native_files("linux-x64"), "net11.0/p": EXECUTABLE})
+    error = only_error(world)
+    assert "builds[1]" in error and "'targetFramework'" in error and "'executable'" in error
+
+
+def test_platform_build_beside_a_dll_refused(world):
+    config = world.plugin_config()
+    config["builds"][0] = {"runtimeIdentifier": "linux-x64", "sha256": sha(DLL), "minSdkVersion": "1.14.0"}
+    world.add_plugin(config, {"linux-x64/p.dll": DLL})
+    error = only_error(world)
+    assert "'runtimeIdentifier'" in error and "'dllAssetName'" in error
+
+
+def test_build_with_a_framework_and_a_platform_refused(world):
+    config = world.native_config("linux-x64")
+    config["builds"][0]["targetFramework"] = "net11.0"
+    world.add_native_plugin(config, native_files("linux-x64"), sign=False)
+    assert "'targetFramework'" in only_error(world)
+
+
+@pytest.mark.parametrize("rid", ["linux-musl-x64", "win-x64", "linux-X64", "linux-x64 ", "any"])
+def test_unknown_runtime_identifier_refused(world, rid):
+    world.add_native_plugin(world.native_config(rid), native_files(rid))
+    assert "is not linux-x64 or linux-arm64" in only_error(world)
+
+
+def test_duplicate_runtime_identifier_refused(world):
+    world.add_native_plugin(world.native_config("linux-x64", "linux-x64"), native_files("linux-x64"), sign=False)
+    assert "two builds declare runtimeIdentifier 'linux-x64'" in only_error(world)
+
+
+def test_native_manifest_without_builds_refused(world):
+    config = world.native_config(sha256=sha(EXECUTABLE), minSdkVersion="1.14.0")
+    del config["builds"]
+    world.add_native_plugin(config, {"p": EXECUTABLE}, sign=False)
+    assert "without 'builds'" in only_error(world)
+
+
+@pytest.mark.parametrize("name", ["../p", "bin/p", "", ".p", "..", "p q", "p\n", 5, None])
+def test_invalid_executable_name_refused(world, name):
+    world.add_native_plugin(world.native_config(executable=name))
+    assert "config executable" in only_error(world)
+
+
+def test_native_manifest_with_a_deployment_refused(world):
+    world.add_native_plugin(world.native_config(deployment={}))
+    assert "'deployment'" in only_error(world)
+
+
+def test_native_build_without_its_description_refused(world):
+    files = native_files()
+    del files["linux-arm64/reeve-native.json"]
+    world.add_native_plugin(files=files)
+    assert "no member 'linux-arm64/reeve-native.json'" in only_error(world)
+
+
+@pytest.mark.parametrize("member,value", [("executable", "other"), ("version", "1.0.1")])
+def test_description_that_differs_from_the_manifest_refused(world, member, value):
+    world.add_native_plugin(files={**native_files(), **native_files("linux-arm64", **{member: value})})
+    error = only_error(world)
+    assert "linux-arm64/reeve-native.json" in error and member in error
+
+
+@pytest.mark.parametrize("content", [b"{", b"[]", b'{"version": "1.0.0", "version": "1.0.0"}'])
+def test_unreadable_description_is_an_entry_error(world, content):
+    world.add_native_plugin(files={**native_files(), "linux-x64/reeve-native.json": content})
+    error = only_error(world)
+    assert "linux-x64/reeve-native.json is not" in error and "unexpected" not in error
+
+
+def test_native_description_in_a_dotnet_build_refused(world):
+    world.add_plugin(files={"net11.0/p.dll": DLL, "net11.0/reeve-native.json": b"{}"})
+    assert "reeve-native.json" in only_error(world)

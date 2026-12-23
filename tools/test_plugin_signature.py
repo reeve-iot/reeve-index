@@ -42,6 +42,17 @@ def test_vector_build_signature_is_not_a_single_file_signature_and_the_reverse()
     assert ps.verify(vector("public.b64"), ps.file_payload(vector("digest.txt"), vector("single-manifest-digest.txt")), vector("signature.b64")) is False
 
 
+@pytest.mark.parametrize("rid,other", [("linux-x64", "linux-arm64"), ("linux-arm64", "linux-x64")])
+def test_native_vector_signature_verifies_for_its_platform_only(rid, other):
+    text = vector("native-manifest.json")
+    build = next(b for b in json.loads(text)["builds"] if b["runtimeIdentifier"] == rid)
+    digests = json.loads(vector("native-digests.json"))
+    manifest_digest = ps.manifest_digest(text, rid)
+    assert manifest_digest == build["manifestSha256"]
+    assert ps.verify(vector("native-public.b64"), ps.build_payload(digests[rid], manifest_digest), build["signature"]) is True
+    assert ps.verify(vector("native-public.b64"), ps.build_payload(digests[other], ps.manifest_digest(text, other)), build["signature"]) is False
+
+
 def test_vector_signature_fails_for_another_build_digest():
     digest = vector("digest.txt")
     other = digest[:-1] + ("1" if digest[-1] == "0" else "0")
@@ -106,6 +117,13 @@ def test_build_digest_keeps_top_level_and_only_its_own_entry():
     text = ('{"v":1,"signature":"s","manifestSha256":"d","builds":[{"targetFramework":"net10.0","sha256":"x"},'
             '{"targetFramework":"net11.0","sha256":"y","minSdkVersion":"1.4.0","signature":"b","manifestSha256":"e"}]}')
     assert canonical(text, "net11.0") == '{"builds":[{"minSdkVersion":"1.4.0","sha256":"y","targetFramework":"net11.0"}],"v":1}'
+
+
+def test_native_build_digest_keeps_only_the_entry_of_its_runtime_identifier():
+    text = ('{"executable":"p","builds":[{"runtimeIdentifier":"linux-x64","sha256":"x","signature":"b"},'
+            '{"runtimeIdentifier":"linux-arm64","sha256":"y","minSdkVersion":"1.14.0","signature":"b","manifestSha256":"e"}]}')
+    assert canonical(text, "linux-arm64") == \
+        '{"builds":[{"minSdkVersion":"1.14.0","runtimeIdentifier":"linux-arm64","sha256":"y"}],"executable":"p"}'
 
 
 @pytest.mark.parametrize("text", [

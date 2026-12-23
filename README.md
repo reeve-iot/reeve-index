@@ -37,7 +37,7 @@ reads the blueprint catalogue from.
 | `tools/test_build_index.py` | Offline tests for the builder |
 | `tools/verify_index.py` | Checks every entry of `index.json` against the published artifacts. Needs `openssl` 3.5 or newer for the ML-DSA-65 signatures |
 | `tools/plugin_signature.py` | The manifest digest and the ML-DSA-65 signature check the verifier uses |
-| `tools/test_verify_index.py`, `tools/test_plugin_signature.py` | Offline tests for the verifier and the signature check; `tools/testdata/sdk-vector` is a signed vector from the Reeve SDK |
+| `tools/test_verify_index.py`, `tools/test_plugin_signature.py` | Offline tests for the verifier and the signature check; `tools/testdata/sdk-vector` holds signed vectors from the Reeve SDK, one of them of a native plugin |
 
 A scheduled workflow rebuilds `index.json` every day, verifies every entry, and opens a pull request that it
 merges at once when the file changed.
