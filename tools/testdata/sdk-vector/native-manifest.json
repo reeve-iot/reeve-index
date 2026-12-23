@@ -1,0 +1,94 @@
+{
+  "pluginTypeId": "acme-lamp",
+  "displayName": "Acme Lamp",
+  "version": "1.2.3",
+  "executable": "acme-lamp",
+  "permissions": [
+    "http.outbound"
+  ],
+  "hosts": [
+    "*"
+  ],
+  "declared": {
+    "schemaVersion": 1,
+    "factory": {
+      "displayName": "Acme Lamp",
+      "description": "Lamps of Acme on the local network.",
+      "category": "Input",
+      "configurationSchema": [
+        {
+          "name": "address",
+          "label": "Address",
+          "type": "Text",
+          "required": true,
+          "sensitive": false,
+          "defaultValue": null,
+          "description": "The address of the lamp.",
+          "options": null
+        }
+      ],
+      "discoveryMatchers": [],
+      "requestedPermissions": [
+        "http.outbound"
+      ],
+      "requestedDeviceTypes": [],
+      "requestedHosts": [
+        "*"
+      ],
+      "supportsConfigFlow": false
+    },
+    "parts": {
+      "blocks": [
+        {
+          "blockTypeId": "acme.pulse",
+          "displayName": "Pulse",
+          "description": "Switches a lamp on for a time.",
+          "category": "Devices",
+          "inputs": [
+            {
+              "name": "Seconds",
+              "displayName": "Seconds",
+              "type": "Number",
+              "isRequired": true,
+              "allowedValues": null,
+              "scopeVariables": [],
+              "sensitive": false
+            }
+          ],
+          "outputs": [],
+          "configurationSchema": [],
+          "isIdempotent": false,
+          "isPrivileged": false,
+          "source": null,
+          "hasDynamicPorts": false,
+          "supportsDeclaredOutputs": false,
+          "declaredOutputsCollect": false,
+          "typeParameters": [],
+          "subCanvases": [],
+          "onlyDrivesItsSubCanvases": false,
+          "canSuspend": false,
+          "portsAreResolvedElsewhere": false,
+          "runsWorkflowFrom": null
+        }
+      ],
+      "alertSubscribers": []
+    }
+  },
+  "signedBy": "reeve",
+  "builds": [
+    {
+      "runtimeIdentifier": "linux-arm64",
+      "sha256": "ff5cfc55fa9636d4e6b9de25216a084a864c0396a4d1290bb3006e113651dd6d",
+      "minSdkVersion": "1.14.0",
+      "manifestSha256": "83cf04a038acc7dbf54b2ea45af496f4a0df344bccc45d179bff9424388360e7",
+      "signature": "HVaNpPVaAw3icAfHUiSXGIUO74tZkDau0\u002B7PZtADWlU7/8CRsH0wZ0JZ2OzaQZM5Oe/oYT213VD6dYQk9Kj0DutS7ryMLrhy1qNS38twODqnfTtSpU2i8w6Du38GNYKvW1x7SllhvF\u002BBMZWkWSLXWaQMloozcGXokOxj\u002BvoJ00Qu5C9p8ZhQaKywxoddvp747ZneqYqfUf91QXPv1PlnYOlZ8ZEVHhyEcOmRQkhTzS\u002BXuVHL/496vOD7Mwkhl6oPA9DicGUwWrfIaeBspWZHySGDVQAGQ6QUcEksIhcK4NQgGI5q6x7dGPPhVol\u002B/R8YO\u002B\u002BNCaTejJo40mqsKSMjBRN2ATt9rXfnbSRQ0hJnySKq5Qyg\u002BihEWxmr76dmtEGafbJUzAPsXERfW39W0RsKWsX\u002B0AdgPlr0h6WJS6fFKMPQov9EJqPX\u002BHqlF9CjpZECysbpoHuNRxiAD7mT3CnV8JOJ9toqRyQ63aGdkxAs4YtmUFYqcqRPk4nWmhm2Ut22G1MhIVZsQFEwC9qBNmdcOh0xW1AHQrin\u002BpSIgSLbQJiDnKyQCd8n79h8OF/bYXvSZVbt24GckXZ561YPkH/uayDSgehqmmEV3611HGOHEoCWHvG2s9Q\u002BniVORzxo21igbNm5Vcn13D/SF/3iK2qIeo4tmD\u002BEbq8bQUk3drV/3TeSwX6cIxJupMY1DJA7gKAOkgl4CD/ZY0oRAozMGXWsKxCNO6O4PnDZLJUnEyCaZnGshQ4jVGQFbVwOWDbVGLFZYTk00vGcP1RkUh9b0HzoweAJvmR7cnzIDWiA1\u002BFzEaPIdMqbvhMQwtmeUNkJ5pTjRfQl4DPRKJ8C6o45mh6yNvZ1UgDu7IMebYxLk5JaxowjbDPgLs9lNXtoREo5YMuTTxKBLwXf5v89G5uRmkCSpGEUhX0jB7OC3g06DOCUXu3HaKnW3LrCy4ahN2XLdNQoFxkTYdcnYwtK1/eBc3vpK6LsOh3Ueg53jcgM61d1gayCvb88rB\u002BPxVWQl2Asr1Q9RkHW5plybtkyr8Yw4iEDoxhtHGAp2yXOT/UulMCzR6c5qSDpiwaDQ\u002Bl/reNhzQbyWP8VjHqwqJdZGRHnUUSnbrIaLGzqOjVj8/uHH45svf5FSiRJ8WjCAvvQo/pTZJAyFv1MLPCvEh8ZXsFTHf/Ft4KdMT9DidwpLq\u002BwiopnK\u002BUh97/Zx7KthEsJ6fVkTBIp9sLA1RVDIKGoJMIaJgoxPWe6SJLeiSsUBwGwgZ7lM5hdKNLKw2qDHsl3afkAvl0NbkLqUu161LJWA0a6mNZtZYKQSbqVA1I7/7aIwMoIvQQ\u002B6DflWCsDrXnfoDwdmL1lKZN/KBj4ITU5WKXTgLoLer3I2lX2YXSt9/2Ms0KeXFk9NUmyRaFXSVnRzZx244rNkhk/5jj0RntYDObDwXDVZhH/oMvS4nJFc1rejFG9Xh/Zqs6iHffovewA1ZtRFQwqC4u8LoZBf3XvN8SVU6S2AEiCCgemINP9L\u002BDrpK6xwg99uP\u002B0NLg/CZ2gKWlUvasj6Ox\u002BgTieCifoA0yU\u002B0hDE5UqlqRTAT8ZjdQFKlvmzRNqtIephbvfpq9HJr2XVaXX/bMHPmxb03gjYuGiTyYx6GHD3V2IVdR/q0jF11bjyFnj1Q0sirYWz/YCmJfGhBORJMq6RjWA9sMaOdUp34BoTarziR4EHJL5tUX4JXzjQK3hiJnkSYhidUFwbJKzAeVuek1ID8\u002B5/xqz\u002B/5YTfOnr2TzKF2PjeOUQZc35g6uPe6RnpdsKorTrLTOwV8MqP/5R392PXpAXEbWG\u002BGTgeFep8NYZ5QnKKFVw3eWFoBevBqhpSGbjbCgi3F/Vy0NKCZXh0GnuBKSRZY5I51z1NNesDDujQn1z/vZiBj/xEzZFRUKnj10MOe7HYYvTC6fz8h9nvX5x2SkK28Y4diOo2O9wlVtifbWAj2u4HKRgmqWbEYs2sApKCvnkuHuqzoJRgxYRSPGZcNqZ5EpYi9j6jIk1u7sfXsQCfsmw8suG/xaZETmlig7II3D7CNJ2C0cwR9gC1Zr1naTigMpDKftEJdzkVjRj5\u002Bcse2pH7kgDya9t4WL0h8\u002BF7NJkHTeUvM3tkRde1G\u002BBT4WauR5ZRnsEIFOHF7mK6Aexu9WnDK3WDQ4\u002B4q8Wvf\u002BHLMY63srRAzLARSHGeoTR5zVWCWlJMRxUYpJ\u002Bzaqp5usTMr2jnhMh5R0gT9oQsASTnLlHKuw9gac7e66u97PIBlrHmR8y8jmF8bI2Vw/E4/zqeTx1GiRlPOPzx\u002B8qcjyqMQXMCNtQpLxVRPGdK/j1YBJ58qf05mSjBNNx8m5fpAPiMgdKg\u002BkxU5yLn7lz/UeDMfj3b5wGZTWQnop2KV8iVrXg6iW2dz1X7IAJIOvVLPKkA\u002Bbq7OoUFKgtq4lcxyFlSTvuJYAOeEhNV8fZKlP6JD9zwbWiax2DUiNUe60u1M5wT0gJwuh5vL2AdWEgFmRgWg1q3rtnMCRyEd4P3t2/NXWfbIEG20P\u002BrirJc16wTxnabiA1GOY80Jc6cWWNhhMhf2waY8qjw0s4eQCv0VAjPdAAfe42WraKLzAzFw2XJRl3XKLzMqwjxw2Cl116X3rWFNOV0XeaYyAOzWkvjefnQ6XCOfNH8k/ph\u002BK2WDdFX5PmPP0ZlGLQpiGrAmY3tzUX8Yrcrw9TMD\u002BWjZprdbhqryBXstjDSLZbcH/Tgi9bDMBDBXBjA2Y5RUnGop3l8U/VzqbVjWmiqbkvkbyqQhxwrpmvZ1vOGMXZnz3MPVIxnHHW5OSmy3MM0yXtyvhc3Rs2W4Na/bgEZs39Li12UTFtoGH8OTjM9uaWxir9y79QBR38jmdVuxtIELYgtpAUnjYfjbbjkqu3ErYGPG04abChEMTrkhn4ZC5vrGRYIM4X/1Op8VL\u002Bv0XyAI3roNVqs2rbEimDvp5fN8ebCVYYuAOd93EuM4ITUFNoV2E/daACXywazYjyldBjD/z\u002B8kS5POjG2eCtpYn/PHVRavjiwiWHhxJ2Md/Pypp8zI4fkZTlrp8R4n3p0NVfdkWrRSdOsYkL\u002BO9em\u002B3lgCbn4B9mbB94pHipe6q89scZOkDpu1RWt3zFrgk16qVoNpyUjATGDrq4l0IaF4n\u002B4cS3SflIzreVbOVQ\u002BecOSWCqobvORef4bivFS3zGLUYKQkkmT/OwF8Xonow2rtE6D2JN/BLK9u9vZqcMMH3WduG38tL/PiKIEtDa7j4VRTcoln/3ihXuWVKbEZtI/IujtDqDBUcBfS4PkY\u002ByFc9YKwA7CTv\u002BlW2F89cwh3s086nitSGMeVdwkevoHNudFYm1Wm1PaC1gRS7Pc7P454c2oie0PEa/3WBypA4fpRfyTRzEPXEMxcy71bv98WNUY5pLrimsCYg3gkPR8qB26Y80jGNLYqbQxa2Q/rx62RHbqMGdnHcukN0BN89JyfDR5jGUpODATQyhh7kkcnYqefBW3XiOG4lzCM1xMA5EhYUJJJNgKi7xaXcqP/FZywq2EtK/Fckw9iFBFeMAZAVblFL3CP2eGML9XtfMa\u002BiRQvT7ByaXM/wgP09ZikPnyXpLweGOKPbugRGDkaX9mhlGTMRoRytBah9GcIXMlGygJNt5v5bS8vFjb7V4R4gcklOf6kHEL3uxDLV78nfB7vPCM1QSkwxS8Ry0RuMMh9MAol7vrXXAQXtHqs9vqQ/Pm4wBuDJMLet0brPY1dZPS2uwTrfjqBUWDrD7MCbAm3J6nVFP1jwI1ZQvk4DXxmNBFxGD\u002B6FFKq73cZLdLSvbUMPfwEB449O3uA0UB15FLkfBHlLaMg\u002BJ\u002Bv6IYSyacsnUGpPaS7NUFW717W8mVu5o4oJ\u002BvhJeohO0jinRY70zYSLSzeWWCddTqhQ2EG5/571VuhUA1Tq\u002Bxe8Fb8T0fas1mekUOYJQA6wy7jah89eN88c11oYTWcm0EgpT9Ls3cquCMFR7Y2neq/cca/v14YVVbE0kv1SJPPSTjlNT8TrHQy9hDLV\u002BkpVkEfH/lMcO\u002BIP9xhwNH68WBFoerxgTxxoXgZ/freXC6QRIYp/ZVx/Si3X4E1A\u002BFlTkqE3Vu4Q/PZt5pmVPUQFZFux0YAIWzXtgT5DB0Do1GQncXVFATvWKAKlxPkevn58zyIR40AS3e5mkFl2b16pVXqQamXx6L\u002BBuOgFRYjMlwMRcdkyaX3t3EEl8a2B9p6lP0101EL2BTIW3xK19zswJmSb5VjrzIQTAejHAPBRwEqE7RLiPCIVwuRC\u002ByQG18ceC\u002BTAQPmsNQAnEm6TM1qo4XI0Kz4k\u002BGeW8Aw96odUie7bEuJ/ODncQEIKLkhMfmmAh67oIm59tv0dJS0/TbLGys/4qLDL2QQQHlZYZnF8oNTgFpSotrwkNFFhb3HBAAAAAAAAAAAAAAAAAAAAAw0RHCEo"
+    },
+    {
+      "runtimeIdentifier": "linux-x64",
+      "sha256": "b0114cb6fcd07686e675d43084616ef8d8ef765ff8166d36caa44f167816bb2c",
+      "minSdkVersion": "1.14.0",
+      "manifestSha256": "996b923427ddb0fb8ed7a4e414b5dfc83c0c04bd65b4ba0c8e511b6a6639d374",
+      "signature": "RpJNDJQRTMzWvY8Petbei0UoiUj32rg6RNqGcBJkHnqhpQqNVUJomqM/E053tpKZyiSOYCogjbujqrl4Wvosgt8ZXj\u002BLVZhwPkEz\u002BiOyCT8OWcKGV1D\u002BRNxXPcfnLVhflfD6\u002BN1AJXpGxOdkFJeMf/FIGeDBS83\u002BpbohVK0LfYLfGpFKzLSUY9f0jZHRWID89\u002Bqr077U0zUTlhir9HEVfpUnxWLU2TPYAO7bRUYUA0VG9I86gqRs2EWmTYlPBzEzguGhqyUyQ0nDN8hPxkIk3iWWbBlJHBYfcVR8RzvfPWZ94le2Z4JnQ9pGblJPqz5SdAb3F8UlKC9gW5QFXpZE0R178tPl1Z\u002Bz4Mgw9VYLUS7rB8RVuLKg9xPzeEsAgljS2q\u002Bx3bEdFRj3DMnhdzt\u002BlJVUbnMtE1uyR1kZ/JHXTNp9Rml5CJhX\u002BzpYQICoSBw1P7RKCQRUcm8IMHUGoCbSFukcg4goWqrEDWa8Vg6texEARxy0i1PhLjM/ymfT2XmjWLlEIcASA83fw775VRc721Oe7Fyqtk4z6NRvJVgcrjFzqcn3idCYDu5urQekMJJIf6rgjkWQehEXLRs/hn32nzZgGYbPl\u002BNCJxSYFXI5aw8Mvtg14eihVCFEgKmCGQTkQgiiwoBkb4L79oppUKUWzz/k7I90UdgWwruCojMTssppO3egS17Cy4qVaw\u002BNJlZ1SXIZpJgpIIAMxcQIeNN\u002BzjFXICZsxKpwySvGCviUcB2kJx/1fAlqlqJAeGQqaJ1LqlA\u002Bgln0HXwjwiKVmkM54KMWPLKYPsJhHoJuqkZ9Pw1IDcTqrrEUg7VVTiwEYDWmAWIcblcY8aiZ2q3/sbt5scIpRt9A5Gk54Hgd5HcBscIBUXuz4OyrbEIQ70lyI7goTh9lwFQp7zrudA4g9s9Ymhtx\u002BmfFGlM9fKIqoNfvuZvvG7a7O1kQoBmwl13fpkWkyYEvm4ypa7qPQtG\u002B68T7xsLQtyr3\u002BVMWDFl2ryJab5oVlUc2jhlVqoXjTqOn3mQSJ6OzY6giUeKxApT7VoXejFq8ENQJJE5egCyHaRL6sN4fxe3jn4ImdYuqSpeJijVz0BCvg0Gmcw2uBGUnzrA0xHV3lRiLrIC6N2MiuWJ1JsUcAtPIMzd/Qh7Mro272NVosa61sp3OYC\u002BjyWG7a6nW6zR6SjWedeg0ordnyrcvMfg6\u002BXjU16Zm2TDd5gA7Xmwpkt\u002Bh1rDY4h\u002BRn4BYZHoEJe1CQilsHKqEgSBSXxsjPdAOpMsMXz5wq\u002B6JciOfxuMsSdpkBb5gEwewhF8ps7eRBQwBo1le0rig2Vnci\u002Bc2fLVgx202gsVgw\u002BiXeVxzKiSCyqTSGPj9a\u002BzXuka1sj3pKS2FRLqHL5PPKXuIC8cLn2wmgcO1oII0jfWQMe99cJLVMD6BUly9vKs2WQy4QzPMcab1csqSNw0smqC69B8QSvbBQlGujnekQ1/5yDx2JiMJ/\u002BdYTXH22KRS4mcfIIwRxgRVw34BkkknET70/MmapD2NPOlAQu3a4Vukj1ky7r281qHbTsIXcMbaP9tyJPNwoARYztcsN9Rfqo/AXBraT3WdSMNQqB7VUCKzd3jGSgsZ\u002BBh\u002BkPun/yrZiArwxJ/UO8tVBi3KudYCxSzGkKKNrz5E57MWnVB35Xjhwl\u002BIVQUuG81ejr\u002BXpyP032YuSz3XEFv3O6Ka3Mj3SxRJw5miuXkoLHmvu2DBpBnRX3ps2ZEyQ29baJAg6qIoLbSBBD7/9YlT6qD3tjW6qQamaUfkOuGuga57VOpvyseRLKdPO0ZiMYU5Q0xGP\u002Bj07M\u002BwR6VdLYxAycZO0T5uYu58D\u002BrH3d8zsrCPKB/JIiXvOYh8CDwYGM4MEwgzfOMNH9xqV0Z2jNigDrfV\u002B9hAH7no9WHK9E9/XM\u002B4inMov4oD5Ea4NsbBHwrpmDofdngw7qfnJlV8iXcon8lKrw726ZPqtJOIJ\u002BZsVZJapUf\u002BTsVF1bwC\u002BN6V4UJsdQeovOI2WnuLxL7/i92HBcwaa4N51DSIUfr75\u002BrAS50YleHtMDI1AzSbUtvvGJBLRDtZg39OQs7lCUa7TiUnI4EMV4Kct5XdvX0fvO9CBA\u002BhyTGwQRXYglrAvYqkt5W02asBFBs7J4LghyzSbfFZhn\u002BEsGCJuL8aYX1Jdf4AFh5MX613dSFEWZiF9uYNwmAz/835kHJtvy\u002BB9uO/kQ6eYFQJGsDWr99xmcDFCVUeITMdmOH6P4oM/h1c5gHbLypv32NYxYTQJSLRsFvPszmK0nSbHA8I0rJwvWfIJOR/p7jZrjbY5SfPjBJ0rHFLxYwt3UdFKlZ04ANDck0Zo6QZuM2fyjiZKgSi/xHNCxE\u002BjbFFIY7BlYa/B\u002BGoJIOYweAMevrvmt3YKMOhsCe6hGkLWMPKf3pKLZm5akZ2lbW1vmcNFUb9WrpBb685zxkb\u002BtbB01IygWthgIgGUBGsW\u002BYMO/TxKDk3XfQ7j8nHmJmugOzSXqP6VBEE21\u002Bzc9xLmJq3AfIivCy5DuM53LJbz4P3WjoCMkYZNY/rIv7X7POJ46e/EVoAjQAEsUeQGrDbgtG8oV/iuP7tn/trUGjI2GpCHYPkJZgNMJHIIBX4F8FzQvXm7R5E4VNk20KSZvSkp8DXfzszsFbhrsDEFh00YFfiqaXB7uU5MikHwKBOC6EkP0IpwTz/QCH/U6GNjTqjQyPquo4bmYUGO4pztJwn15WjQUr4YOE3b4GXxtpbZByO7g4N52e4fkCo5NBvnME0DpCTHrt5NGqaDvMUCpoVk4rv\u002BspqDhBChKgoiYYwFwtBEe82gFprg8s31VdYRbJ8xwgCUoSn8Jk8Cd2u6JY\u002B76a5GEHLYhTrx\u002BmyHIZUxuqKIDkyYrWrJQQ3Ou/S07V5cXgRr4D1VuJ1IIa0xM0ET0Yl7baZN6R9g9RdB82vrnPkBkl4veD5nS89ggDagp0zuQtpbdu\u002BrITp5MYO71lM4LKtm0Gv1wOy8VHFfuy/kFA004twvpPppTgBPHXEK24hyMGJhzPfHPOpXVpHzcTq7EnIAlsmjuU8oZjwnC8KzzszOxdc0cscBYWHMIoNKqejMUjln9szKIdvT6itw8TljnqSvycBc\u002BFakSeUaUQfTgBpBiMRpeEpmVQixcrEgaqeTST2MEgXE3qCXXlskNCFUTB6FI4KNN27mlIdpL81b007J1XkApKh32frhBGASL0GB8UQiWCv2pU2HU7l3gBgU\u002BE0LntxMXqZAzlgZ3mqEozPPeug\u002BMV8eP50TI2tM00rx\u002B3I1kgUUDvbGis/QwVV8WrBwwFNvcVp08BDdATaH3WqDKqIbPtPqkPwsBY/tYhdAaiWpV\u002BDJyKCx3euy9Bs2Cfte5YE//UAzgum8ePsXaHkP20rOzqIfJxxkXZTAJ8VfYmFngW31qYLrWx3YydToCemTkP2623Mcvs7A9285r4/gZd0N3jJai2mc4fauU0H57H9qSvjHz8Hj1tYrxT/pFjseLnf78Ey3nLGdGp0QzvYzHi65gL7i715lA57KnoFPNLhxVSYYIhMY2Lung6Mu\u002BCmPgqe7mVJNNdgS\u002Bn\u002BG\u002BYMiuS7MlrscogXbTfESXqx\u002BA/dqHAxlMBFbbHxfCBWu\u002BaayqwInVe9A0JZepZWrhGBvCGRegJZiJxut16XXg4Cfr3xDe0KEEuY1nst2hzRJq29y0\u002Bvs1B2hqTnPuJcaRJT7p6W7TD\u002B1ZSjbvttpZGIMNAukkh3oxgkcqrV67Y74qyxO/0DxnrQ0ZE0HUFilvogeTxeeSETqMEosEohmMlsacrfu2z7qHE\u002B6SRZVD8A1eV2zXRlutm0h4OKljvlZ704\u002Bis/8GQW\u002Ba2T0i2f7zuRH8ap\u002Bke5HMMYrAShnDJ9uAmhfKc6jsYKXb9Oq51dxDBFl4EDNQDlBlSwtT9t6PO6pywqrodBgrxrIkWyv86w9m/IsBkVyAp1r1ClAjH1PQQoLV0C11Ku3IN7T\u002Bhq7OaZRKqpA/IsFlKFvnACi\u002BeoS\u002BhAcnbIIvwiegb4c5UAjFsFijcEvQrLceFSX1TCN2nK2c00Sp80mzqUNuTrfP0xlv9O3hRNl8hRFhrYo4oSTbtMDNEqv\u002B6mEfDbADOtdr6R0HTaD7Ds8t28m2PF1VjcSYQXZdr5D1ORUtz8gi9V\u002BieywWzi8TXbsuBKDeugZc/XknIXdSkHn5KJYfRuPCha2HC3jB9ggGEMEIaygTVVnPVH61afFlqkBzDrLLNfHRUS2h6KURjxjlDCydhs6l0CBw1HIu0/y5J/fafyqVFMDDAvNvuVYNvYYf8DeswcBdeR/zLdXRUZdqjEzK2EDidKjtWemM2qBu3jKuIQHLXPAGUgabHX4wcxSGuMkMDuFiFYcIShpNzk5vAMLTpSbHWS7yxIp9P6L7C\u002BAAAAAAAAAAAAAAAAAAAABQ0YICUo"
+    }
+  ]
+}

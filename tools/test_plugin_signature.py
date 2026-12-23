@@ -42,6 +42,17 @@ def test_vector_build_signature_is_not_a_single_file_signature_and_the_reverse()
     assert ps.verify(vector("public.b64"), ps.file_payload(vector("digest.txt"), vector("single-manifest-digest.txt")), vector("signature.b64")) is False
 
 
+@pytest.mark.parametrize("rid,other", [("linux-x64", "linux-arm64"), ("linux-arm64", "linux-x64")])
+def test_native_vector_signature_verifies_for_its_platform_only(rid, other):
+    text = vector("native-manifest.json")
+    build = next(b for b in json.loads(text)["builds"] if b["runtimeIdentifier"] == rid)
+    digests = json.loads(vector("native-digests.json"))
+    manifest_digest = ps.manifest_digest(text, rid)
+    assert manifest_digest == build["manifestSha256"]
+    assert ps.verify(vector("native-public.b64"), ps.build_payload(digests[rid], manifest_digest), build["signature"]) is True
+    assert ps.verify(vector("native-public.b64"), ps.build_payload(digests[other], ps.manifest_digest(text, other)), build["signature"]) is False
+
+
 def test_vector_signature_fails_for_another_build_digest():
     digest = vector("digest.txt")
     other = digest[:-1] + ("1" if digest[-1] == "0" else "0")
