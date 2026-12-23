@@ -11,6 +11,7 @@ import tarfile
 import urllib.error
 import urllib.parse
 import urllib.request
+from typing import NamedTuple
 
 import build_index as bi
 import plugin_signature as ps
@@ -22,19 +23,37 @@ MAX_REDIRECTS = 4
 REDIRECT_STATUSES = frozenset({301, 302, 303, 307, 308})
 DIGEST_RE = re.compile(r"sha256:[0-9a-f]{64}")
 HEX_RE = re.compile(r"[0-9a-f]{64}")
-DLL_NAME_RE = re.compile(r"[A-Za-z0-9._-]+\.dll")
 HOST_WRITTEN_TOP_LEVEL_FILES = frozenset({"reeve-plugin.json", ".artifact-sha256"})
 REEVE_LAYER_PREFIX = "application/vnd.reeve."
 OFFICIAL_PUBLIC_KEY = "hFN0oPywozhbq8/8mF18/NKDoj2MlDB4ZR+mshGBS4Isea5BmLW0f+p64RnxTqP7CzatbqYVtypxY1TppurlRkYLupvkuRF97As6BZTkxrpELBhpnbW7MXp+tWkRvnQvx9LPq4DSmMOi83uAueLm32zk4plOH3pml7hmg4OF1v/+kS3Ipaxlo8sKZUUTSee8odHFTHGklJcvgFlzqpFs0vgOH3BQ+DtQYEPAIY9Aijmc6E50RvSB9i5PMDPbvfDlSQW2raLRw3zoaEbqHq6HkAF4e4scp1PtfzmM3E9/uWADxEfqR+OxFmCchTbfnsWgQUElAZR0mEttbKOaBYbZ3hzF5T3YqeNCPV9uh8w+4wPbc5aiaIiFVahxXYlKJuxMOB9gEYHjIIYYY/rJsker9MP5NweUep7g9c56+Y2sM+6rVHeqCxa5HwWWqYZCHe+51Zh5RG/mtZI57/U8Nhr5u46QzFEjN/+k4mE9zRhcN1oHII6z6PBgDoA99N0nCGiHoaR7BS9LBxxOqZIyX6loBLKtldjguqlfGGCrPmZEQPWzQailslyZzyrYQIpAmkV903waTX/Nn0Rm0ICgTSfhZ/F0+/T5fX+sMv6zpQ2lMeN/p6lqZlpPzVcW5IWvdDSaBUchd3J2tSCl8nqiZJEvffdz6owJyKex9px3EhUiEhuXy+M/Nz6diJMDrBqaPxpQ7o/XodEhuTll5EGvLtMMBg2Lah6Fgx1AeCkVS8Dz1WqqYTysmnoaQjmjb2nL2sZtUGoWRmBAO+pmd7Sr84aCrDe9FWUH7uBO4CETWm0DSeGtsrKUtiuCTeeS2dKfBDnQySy4ptx6bChU2jPR8naO7I934Cb6Watzl+y6bzlD+g7sg5sgMk2wu60ttSskH/WMVLJ69r7xQUJNuK/ohvxrqDil7YM/IWwUjj78jqNrj9wpDho1i8K+Ut/QBJoy7QL9mj74xzpPxJLs+ZAlOLyTxe7EB8hqJcloOkluWzr50OXPcML/OVCYGFgbyTdRKFQodMPPV/B16jv7JmWG7QiAiZE8bvVsSpOdc6dcbuipQPcDqh3EnRZGUXypPU5WXMrc8BLPTlJwlSkW6wQ/NSgziULhPF/R4kHY98MdvSiafed68AgWGXwhk8BVUPZoRNb2IjgUWZK5U+BhFSd82ACTwtHL+dZdi35Ow5fBALzjCmg3hKfih/+sNlAxd4BfNQqHw4KfT4EgOKVN7tRFyW09H2Ep6mzq/V1GHg7SIbd3Zjz3AgfWkmUaipfI8DzBTWeCZ1iaI19JeNMJg8r6LS2fbwUj2q0GMSQWyOceP0/v35pZ/0VqHdd4/7ACER3M+X5OqWYm+RJ3as4uv6/5fQT/JBzCxsVXa7Lvuc+lciLyhcEWbRPDq+hUGfL2lruzYoB9SItfx04R0s+ot+PGAiKbo2zPzOi9kzaFTIiWvgPR09g1QgelTDIIx898FY7NPET94GqXoOFsPHTx8E5rRkS0XdfnFOocb5XfIRrYtkD5/SfeNLoQXgfnZLPTzoJBsIQHvr0ZkGiHSsVTmVrbcDJ/sLZwowE5h/rl+l9CqrlduSxJXusfJ9RW52OeeFNMZtUJpq/GoUC1MnbkgEqU1TusBSD56iAFz3ndgcehZWuy/uenXJGrlM2dZZ4ebZLhwZihEAGgu9W1afdC6H+wnWiJiD1u2WJblCyfMlVgDTBxtr2lc+PUExLE76Nyfaoc/vTm9BFB6CrNzQ1Uz5kYlR/JzoJiHtYi2aGl1Un2hkqAjSAYGS8ck+wazVFVM5NmfC4B1M2gMd3utDqiE4W2sYOp2tIPxL9VCWgIWBRyCpiAefSB2YqHFZtT3AoaYZ5AgfyJ5xQ0oEHDMsHyqlEoQZzQNqclYV/aExOWfGbUKPWcq36JMX9M7PfMfStoG1lhZXFxwrYrObLqazQ3x2jXazbm1qpOYgmrge5c99G9D+57y6EQL/2jL7gQi7xxpwee8sHh5iiUEi1g/yZIkKDtxBOjfMrPBBmNSD+nlhzZofKsgyhwJW+CWZbb7bT4KDDGA/bbdsl5CgCNzbrwVIELc5/xNfUOk0m+5HAMkwef/hSw1EHSTU3UDbykZoJfNsmLz/+i/Tow7sUM2B91XAScraFVTYAceYK+7IgyzuZVd/aurDl81dYyepX5Edu/tR16whgRhU6wL4GXXwITgU6K0M4NaDmkg524+CfhafUan7tPQv459/W1pONYw3RYK0uR/yZe+/cqxoYg5dQ/+eqeVEomCtyauWHwfy2eTZ5wH+s7FxGMpXUzuOW+oaEu7bE8HUlUMxnIWS3AM0ac25LpMqq0N6vXGg5ClsAFoObsbZleg4ESqrOkGJVWsswnVu18bpa+AmPuug7eDJStPq5wQl7FZ3nFUEbif8DJ644F4kLC7VMyLvhqUZrfWXIeK3bWx+x3UZlZEqDZ02SkF6lHUgklYQA76yy3ywyAsUQChnRdouKiiGaLcijC0C2JZ9T0cBaLuB546CujlUAhZiLIXuQkTOT8bqR0RTJe2LRkUekABcEfjtHXo0JsoL23AMq2R/Vw/FAJ/doE9Zg0GR2XL7SeWSYFzWEUTwtuFXjL873Fqic="
 OFFICIAL_SIGNED_BY = "reeve"
-FRAMEWORK_RE = re.compile(r"net([1-9][0-9]{0,2})\.0")
 SEMVER_RE = re.compile(r"[vV]?[0-9]+(\.[0-9]+){0,2}(-[^+]*)?(\+.*)?")
 TOP_LEVEL_BUILD_FIELDS = frozenset({"sha256", "signature", "minsdkversion", "minbackendversion", "compatibility"})
-BUILD_FIELDS = frozenset({"targetFramework", "sha256", "signature", "manifestSha256", "minSdkVersion"})
+BUILD_FIELDS = frozenset({"sha256", "signature", "manifestSha256", "minSdkVersion"})
 BACKEND_FLOOR_REFUSAL = (
     "{label} declares 'minBackendVersion', the floor of a release built before Reeve SDK 1.4.0, which the current "
     "Reeve refuses; publish a release built with Reeve SDK 1.4.0 or later, which declares 'minSdkVersion'"
 )
+
+
+class PluginKind(NamedTuple):
+    entry_member: str
+    entry_re: re.Pattern
+    entry_rule: str
+    name_member: str
+    name_re: re.Pattern
+    name_rule: str
+
+
+DOTNET = PluginKind(
+    "dllAssetName", re.compile(r"[A-Za-z0-9._-]+\.dll"), "a plain .dll file name",
+    "targetFramework", re.compile(r"net([1-9][0-9]{0,2})\.0"), "of the form netN.0 with N below 1000",
+)
+NATIVE = PluginKind(
+    "executable", re.compile(r"(?!\.{1,2}$)[A-Za-z0-9._-]+"), "a plain file name",
+    "runtimeIdentifier", re.compile(r"linux-(x64|arm64)"), "linux-x64 or linux-arm64",
+)
+NATIVE_DESCRIPTION_FILE = "reeve-native.json"
 
 
 class VerifyError(Exception):
@@ -237,32 +256,40 @@ def _check_signature(key: str, payload: bytes, signature: str, declared, actual_
     raise VerifyError(f"{label}: signature does not verify with the publisher key")
 
 
-def verify_build(build, files: dict, dll_name: str, key: str, label: str, listed: bool, manifest_text: str) -> None:
-    build = _object(build, label)
-    if listed:
-        framework = _string(build.get("targetFramework"), f"{label} targetFramework")
-        member = f"{framework}/{dll_name}"
-        prefix = f"{framework}/"
-    else:
-        framework = None
-        member = dll_name
-        prefix = ""
-    dll = _regular_member(files, member)
+def check_native_description(files: dict, prefix: str, config: dict) -> None:
+    name = prefix + NATIVE_DESCRIPTION_FILE
+    description = _object(_load_json(_regular_member(files, name), name), name)
+    for member in ("executable", "version"):
+        if description.get(member) != config[member]:
+            raise VerifyError(f"{name} {member} {description.get(member)!r} differs from config {member} {config[member]!r}")
+
+
+def verify_build(build: dict, files: dict, kind: PluginKind, config: dict, key: str, label: str, manifest_text: str) -> None:
+    listed = "builds" in config
+    entry_name = config[kind.entry_member]
+    build_name = build[kind.name_member] if listed else None
+    prefix = f"{build_name}/" if listed else ""
+    member = prefix + entry_name
+    entry_file = _regular_member(files, member)
     expected = _normalise_hash(build.get("sha256"), f"{label} sha256")
     if not HEX_RE.fullmatch(expected):
         raise VerifyError(f"{label}: sha256 is not 64 hex digits")
-    actual = hashlib.sha256(dll).hexdigest()
+    actual = hashlib.sha256(entry_file).hexdigest()
     if actual != expected:
         raise VerifyError(f"{label}: sha256 of {member} is {actual}, config says {expected}")
     signature = _signature_text(build, label)
     contents = build_files(files, prefix)
-    if not listed and list(contents) != [dll_name]:
+    if not listed and list(contents) != [entry_name]:
         raise VerifyError(
             f"{label}: a config without builds signs its single file only, but the layer holds other files; "
             "publish the plugin with builds"
         )
+    if kind is NATIVE:
+        check_native_description(files, prefix, config)
+    elif NATIVE_DESCRIPTION_FILE in contents:
+        raise VerifyError(f"{label}: a .NET build holds {NATIVE_DESCRIPTION_FILE}, which marks a native build")
     try:
-        manifest_digest = ps.manifest_digest(manifest_text, framework)
+        manifest_digest = ps.manifest_digest(manifest_text, build_name)
     except ps.SignatureError as e:
         raise VerifyError(f"{label}: {e}") from e
     payload = ps.build_payload(build_digest(contents), manifest_digest) if listed else ps.file_payload(actual, manifest_digest)
@@ -303,7 +330,8 @@ def check_flat_floors(config: dict) -> None:
     _check_sdk_floor(config.get("minSdkVersion"), "config")
 
 
-def check_build_list(config: dict, builds) -> None:
+def check_build_list(config: dict, builds, kind: PluginKind) -> None:
+    other = DOTNET if kind is NATIVE else NATIVE
     loader = config.get("loader")
     if isinstance(loader, str) and loader.strip().lower() == "wasm":
         raise VerifyError("builds is not allowed on a WebAssembly manifest")
@@ -314,45 +342,64 @@ def check_build_list(config: dict, builds) -> None:
             raise VerifyError(f"builds cannot be declared beside the top-level {field!r}")
     if not isinstance(builds, list) or not builds:
         raise VerifyError("config builds is not a non-empty array")
-    frameworks: set[str] = set()
+    names: set[str] = set()
     for position, build in enumerate(builds):
         label = f"builds[{position}]"
         build = _object(build, label)
         if "minBackendVersion" in build:
             raise VerifyError(BACKEND_FLOOR_REFUSAL.format(label=label))
+        if other.name_member in build:
+            raise VerifyError(
+                f"{label} declares {other.name_member!r}, which belongs to a manifest with {other.entry_member!r}; "
+                f"beside {kind.entry_member!r} a build declares {kind.name_member!r}"
+            )
         for field in build:
-            if field not in BUILD_FIELDS:
+            if field != kind.name_member and field not in BUILD_FIELDS:
                 raise VerifyError(f"{label} declares the unknown field {field!r}")
-        framework = _string(build.get("targetFramework"), f"{label} targetFramework")
-        if not FRAMEWORK_RE.fullmatch(framework):
-            raise VerifyError(f"{label} targetFramework {framework!r} is not of the form netN.0 with N below 1000")
-        if framework in frameworks:
-            raise VerifyError(f"two builds declare targetFramework {framework!r}")
-        frameworks.add(framework)
+        name = _string(build.get(kind.name_member), f"{label} {kind.name_member}")
+        if not kind.name_re.fullmatch(name):
+            raise VerifyError(f"{label} {kind.name_member} {name!r} is not {kind.name_rule}")
+        if name in names:
+            raise VerifyError(f"two builds declare {kind.name_member} {name!r}")
+        names.add(name)
         declared = build.get("manifestSha256")
         if declared is not None and (not isinstance(declared, str) or not HEX_RE.fullmatch(declared)):
             raise VerifyError(f"{label} manifestSha256 is not 64 lower-case hex digits")
         _check_sdk_floor(build.get("minSdkVersion"), label)
 
 
+def plugin_kind(config: dict) -> PluginKind:
+    declared = [kind for kind in (DOTNET, NATIVE) if kind.entry_member in config]
+    if len(declared) != 1:
+        raise VerifyError(
+            f"config must declare exactly one of {DOTNET.entry_member!r} and {NATIVE.entry_member!r}, "
+            f"and declares {'both' if declared else 'neither'}"
+        )
+    kind = declared[0]
+    entry_name = config[kind.entry_member]
+    if not isinstance(entry_name, str) or not kind.entry_re.fullmatch(entry_name):
+        raise VerifyError(f"config {kind.entry_member} {entry_name!r} is not {kind.entry_rule}")
+    return kind
+
+
 def verify_plugin_config(config: dict, entry: dict, files: dict, key: str, manifest_text: str) -> None:
     if config.get("version") != entry["version"]:
         raise VerifyError(f"config version {config.get('version')!r} differs from entry version {entry['version']!r}")
-    dll_name = config.get("dllAssetName")
-    if not isinstance(dll_name, str) or not DLL_NAME_RE.fullmatch(dll_name):
-        raise VerifyError(f"config dllAssetName {dll_name!r} is not a plain .dll file name")
+    kind = plugin_kind(config)
     if "signedBy" in config:
         signed_by = config["signedBy"]
         if not isinstance(signed_by, str) or signed_by.strip() != OFFICIAL_SIGNED_BY:
             raise VerifyError(f"config signedBy {signed_by!r} differs from the publisher signedBy {OFFICIAL_SIGNED_BY!r}")
     if "builds" in config:
         builds = config["builds"]
-        check_build_list(config, builds)
+        check_build_list(config, builds, kind)
         for position, build in enumerate(builds):
-            verify_build(build, files, dll_name, key, f"builds[{position}]", True, manifest_text)
+            verify_build(build, files, kind, config, key, f"builds[{position}]", manifest_text)
+    elif kind is NATIVE:
+        raise VerifyError("config declares 'executable' without 'builds'; a native plugin lists a build per runtimeIdentifier")
     else:
         check_flat_floors(config)
-        verify_build(config, files, dll_name, key, "config", False, manifest_text)
+        verify_build(config, files, kind, config, key, "config", manifest_text)
 
 
 def verify_widget_config(config: dict, entry: dict, files: dict) -> None:

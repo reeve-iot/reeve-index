@@ -96,6 +96,10 @@ timestamp, so an unchanged input gives an identical file.
 | `version` | The newest `X.Y.Z` tag | The blueprint's `version` |
 | `digest` | sha256 of the tag's manifest | The blueprint's `checksum` |
 
+An entry does not say what a plugin version runs on. The config of the artifact at `ref`, which `digest` pins, does:
+each item of its `builds` names a .NET framework as `targetFramework`, or, for a native plugin (a program written in
+Rust, C or another language), a platform as `runtimeIdentifier`: `linux-x64` or `linux-arm64`.
+
 What Reeve does with an entry:
 
 - A plugin or widget `version` is the newest version Reeve offers. Reeve shows no newer tag. A widget is installed
@@ -120,25 +124,29 @@ Config blobs, manifests and blueprint catalogues are refused when a JSON object 
   host or port is followed without the registry credentials). The layer is an uncompressed tar archive. Every
   member name is a clean relative path (no leading `/` or `./`, no `\`, no empty, `.` or `..` segment) and no name
   appears twice.
-- Plugin config: `version` equals the entry's, `dllAssetName` is a plain `.dll` file name, and `signedBy`, when
-  present, is `reeve`. A plugin declares the lowest Reeve SDK version it runs on as `minSdkVersion`, a version in
-  every build (at the top level of a config without `builds`). `minBackendVersion` is refused wherever it appears:
-  it marks a release built before Reeve SDK 1.4.0, which the current Reeve refuses, and so does a `compatibility`
-  block in a config without `builds`. With `builds`, the manifest is not WebAssembly (`loader` is not `wasm`), there is
-  no top-level `sha256`, `signature`, `minSdkVersion`, `minBackendVersion` or `compatibility`, each build has only
-  `targetFramework`, `sha256`, `signature`, `manifestSha256` (64 lower-case hex digits, when present) and
-  `minSdkVersion`, each `targetFramework` is `netN.0` with N from 1 to 999, and no two builds share one. Every build
-  is signed. The DLL named by `dllAssetName` (under `<targetFramework>/` for a build list) is a regular file in the
-  layer and its sha256 equals the build's `sha256`.
+- Plugin config: `version` equals the entry's, and `signedBy`, when present, is `reeve`. The config declares exactly one
+  of `dllAssetName`, a plain `.dll` file name, for a .NET plugin and `executable`, a plain file name, for a native
+  plugin. A native plugin always has `builds`. A plugin declares the lowest Reeve SDK version it runs on as
+  `minSdkVersion`, a version in every build (at the top level of a config without `builds`). `minBackendVersion` is
+  refused wherever it appears: it marks a release built before Reeve SDK 1.4.0, which the current Reeve refuses, and so
+  does a `compatibility` block in a config without `builds`.
+- Plugin builds: a manifest with `builds` is not WebAssembly (`loader` is not `wasm`) and has no top-level `sha256`,
+  `signature`, `minSdkVersion`, `minBackendVersion` or `compatibility`. Each build has only its name, `sha256`,
+  `signature`, `manifestSha256` (64 lower-case hex digits, when present) and `minSdkVersion`, and no two builds share a
+  name. The name is `targetFramework` beside `dllAssetName`, `netN.0` with N from 1 to 999, and `runtimeIdentifier`
+  beside `executable`, `linux-x64` or `linux-arm64`; the two kinds do not mix. Every build is signed. The file named by
+  `dllAssetName` or `executable` (under `<build name>/` for a build list) is a regular file in the layer and its sha256
+  equals the build's `sha256`. Every native build holds a `reeve-native.json` that names the same `executable` and
+  `version` as the config; a .NET build holds no file of that name at its top.
 - Plugin signature: the config blob is the manifest, decoded as UTF-8 without a byte order mark. The manifest digest
   is the lower-case hex SHA-256 of its RFC 8785 (JCS) canonical JSON, taken after the top-level `signature` and
   `manifestSha256` are removed and, for a build, `builds` is replaced by an array that holds only that build's entry
   without its `signature` and `manifestSha256`; so the signature covers every other top-level field and the build's
-  own `minSdkVersion`, `targetFramework` and `sha256`, and nothing of the other builds. A number that is not an
+  own name, `minSdkVersion` and `sha256`, and nothing of the other builds. A number that is not an
   integer within ±2^53, a member name repeated anywhere and nesting deeper than 64 levels are refused. The ML-DSA-65
   signature (FIPS 204, pure mode, empty context; 3309 bytes, base64) verifies with the official key over the UTF-8
   text `reeve-build-v2:<build digest>:<manifest digest>`. The build digest is the lower-case hex SHA-256 of a listing
-  with one line `<sha256 hex>  <path>` per regular file of the build (the files under `<targetFramework>/`; paths
+  with one line `<sha256 hex>  <path>` per regular file of the build (the files under `<build name>/`; paths
   relative to the build, `/` separated, ordered by UTF-8 bytes, without a top-level `reeve-plugin.json` or
   `.artifact-sha256`). A config without `builds` signs `reeve-file-v2:<sha256 hex of the DLL>:<manifest digest>`
   and its layer may hold no file besides the DLL. When a signature fails and the manifest digest differs from

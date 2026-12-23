@@ -16,6 +16,7 @@ FILE_PAYLOAD_PREFIX = "reeve-file-v2:"
 SIGNATURE_MEMBER = "signature"
 DECLARED_DIGEST_MEMBER = "manifestSha256"
 BUILDS_MEMBER = "builds"
+BUILD_NAME_MEMBERS = ("targetFramework", "runtimeIdentifier")
 MAX_SAFE_INTEGER = 2**53 - 1
 MAX_DEPTH = 64
 OPENSSL_TIMEOUT_SECONDS = 30
@@ -134,29 +135,29 @@ def _object(members: dict, omitted: tuple[str, ...], replace: dict | None = None
     return "{" + ",".join(parts) + "}"
 
 
-def canonicalize(manifest_text: str, target_framework: str | None = None) -> bytes:
+def canonicalize(manifest_text: str, build_name: str | None = None) -> bytes:
     document = _parse(manifest_text)
     omitted = (SIGNATURE_MEMBER, DECLARED_DIGEST_MEMBER)
     replace = None
-    if target_framework is not None:
+    if build_name is not None:
         builds = document.get(BUILDS_MEMBER)
         matches = [
             build for build in builds
-            if isinstance(build, dict) and build.get("targetFramework") == target_framework
+            if isinstance(build, dict) and any(build.get(member) == build_name for member in BUILD_NAME_MEMBERS)
         ] if isinstance(builds, list) else []
         if BUILDS_MEMBER not in document:
-            raise SignatureError(f"the manifest holds no 'builds' to take the digest of the build {target_framework!r} from")
+            raise SignatureError(f"the manifest holds no 'builds' to take the digest of the build {build_name!r} from")
         if len(matches) != 1:
             raise SignatureError(
-                f"the manifest must hold exactly one build with targetFramework {target_framework!r}, "
+                f"the manifest must hold exactly one build named {build_name!r}, "
                 f"and holds {len(matches)}"
             )
         replace = {BUILDS_MEMBER: "[" + _object(matches[0], omitted) + "]"}
     return _object(document, omitted, replace).encode("utf-8")
 
 
-def manifest_digest(manifest_text: str, target_framework: str | None = None) -> str:
-    return hashlib.sha256(canonicalize(manifest_text, target_framework)).hexdigest()
+def manifest_digest(manifest_text: str, build_name: str | None = None) -> str:
+    return hashlib.sha256(canonicalize(manifest_text, build_name)).hexdigest()
 
 
 def build_payload(build_digest: str, manifest_digest_hex: str) -> bytes:

@@ -108,6 +108,13 @@ def test_build_digest_keeps_top_level_and_only_its_own_entry():
     assert canonical(text, "net11.0") == '{"builds":[{"minSdkVersion":"1.4.0","sha256":"y","targetFramework":"net11.0"}],"v":1}'
 
 
+def test_native_build_digest_keeps_only_the_entry_of_its_runtime_identifier():
+    text = ('{"executable":"p","builds":[{"runtimeIdentifier":"linux-x64","sha256":"x","signature":"b"},'
+            '{"runtimeIdentifier":"linux-arm64","sha256":"y","minSdkVersion":"1.14.0","signature":"b","manifestSha256":"e"}]}')
+    assert canonical(text, "linux-arm64") == \
+        '{"builds":[{"minSdkVersion":"1.14.0","runtimeIdentifier":"linux-arm64","sha256":"y"}],"executable":"p"}'
+
+
 @pytest.mark.parametrize("text", [
     '{"v":1}',
     '{"builds":[{"targetFramework":"net10.0"}]}',
