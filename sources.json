@@ -70,6 +70,10 @@
       "repository": "ghcr.io/reeve-iot/reeve-common-plugins/rtsp-camera"
     },
     {
+      "id": "sonoff",
+      "repository": "ghcr.io/reeve-iot/reeve-plugin-sonoff"
+    },
+    {
       "id": "unifi",
       "repository": "ghcr.io/reeve-iot/reeve-common-plugins/unifi"
     },
