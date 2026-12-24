@@ -201,9 +201,9 @@
       "type": "plugin",
       "id": "sonoff",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-plugin-sonoff:1.0.0",
-      "version": "1.0.0",
-      "digest": "sha256:da48d1425d412b803a7f4738fa864ee96fcdb5eb5e35af3b7e3bfb224aaa61d8"
+      "ref": "ghcr.io/reeve-iot/reeve-plugin-sonoff:1.0.1",
+      "version": "1.0.1",
+      "digest": "sha256:6a316688b05bde6dabe18e6c186e56bd879c98e98250484d4634f34d7d95d4da"
     },
     {
       "type": "plugin",
