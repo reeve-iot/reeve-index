@@ -126,7 +126,9 @@ Config blobs, manifests and blueprint catalogues are refused when a JSON object 
   appears twice.
 - Plugin config: `version` equals the entry's, and `signedBy`, when present, is `reeve`. The config declares exactly one
   of `dllAssetName`, a plain `.dll` file name, for a .NET plugin and `executable`, a plain file name without a leading
-  dot, for a native plugin. A native plugin always has `builds` and never a `deployment`. A plugin declares the lowest Reeve SDK version it runs on as
+  dot, for a native plugin. A native plugin always has `builds` and never a `deployment`. One written in Python says in
+  `python` which Python it runs on: either `versions`, a list of one to 8 versions such as `["3.14", "3.15"]` in ascending
+  order, or `minimum`, one version. A plugin declares the lowest Reeve SDK version it runs on as
   `minSdkVersion`, a version in every build (at the top level of a config without `builds`). `minBackendVersion` is
   refused wherever it appears: it marks a release built before Reeve SDK 1.4.0, which the current Reeve refuses, and so
   does a `compatibility` block in a config without `builds`.
@@ -136,8 +138,8 @@ Config blobs, manifests and blueprint catalogues are refused when a JSON object 
   name. The name is `targetFramework` beside `dllAssetName`, `netN.0` with N from 1 to 999, and `runtimeIdentifier`
   beside `executable`, `linux-x64` or `linux-arm64`; the two kinds do not mix. Every build is signed. The file named by
   `dllAssetName` or `executable` (under `<build name>/` for a build list) is a regular file in the layer and its sha256
-  equals the build's `sha256`. Every native build holds a `reeve-native.json` that names the same `executable` and
-  `version` as the config; a .NET build holds no file of that name at its top.
+  equals the build's `sha256`. Every native build holds a `reeve-native.json` that names the same `executable`,
+  `version` and `python` as the config; a .NET build holds no file of that name at its top.
 - Plugin signature: the config blob is the manifest, decoded as UTF-8 without a byte order mark. The manifest digest
   is the lower-case hex SHA-256 of its RFC 8785 (JCS) canonical JSON, taken after the top-level `signature` and
   `manifestSha256` are removed and, for a build, `builds` is replaced by an array that holds only that build's entry
