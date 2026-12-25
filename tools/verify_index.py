@@ -54,6 +54,8 @@ NATIVE = PluginKind(
     "runtimeIdentifier", re.compile(r"linux-(x64|arm64)"), "linux-x64 or linux-arm64",
 )
 NATIVE_DESCRIPTION_FILE = "reeve-native.json"
+PYTHON_VERSION_RE = re.compile(r"3\.(0|[1-9][0-9]{0,2})")
+MAX_PYTHON_VERSIONS = 8
 
 
 class VerifyError(Exception):
@@ -262,6 +264,27 @@ def check_native_description(files: dict, prefix: str, config: dict) -> None:
     for member in ("executable", "version"):
         if description.get(member) != config[member]:
             raise VerifyError(f"{name} {member} {description.get(member)!r} differs from config {member} {config[member]!r}")
+    if python_requirement(description, name) != python_requirement(config, "config"):
+        raise VerifyError(f"{name} python {description.get('python')!r} differs from config python {config.get('python')!r}")
+
+
+def python_requirement(owner: dict, label: str) -> dict | None:
+    if "python" not in owner:
+        return None
+    python = _object(owner["python"], f"{label} python")
+    requirement = {member: python[member] for member in ("versions", "minimum") if member in python}
+    if len(requirement) != 1:
+        raise VerifyError(f"{label} python must have exactly one of 'versions' and 'minimum'")
+    versions = requirement.get("versions", [requirement.get("minimum")])
+    if not isinstance(versions, list) or not 1 <= len(versions) <= MAX_PYTHON_VERSIONS:
+        raise VerifyError(f"{label} python versions must list one to {MAX_PYTHON_VERSIONS} versions")
+    for version in versions:
+        if not isinstance(version, str) or not PYTHON_VERSION_RE.fullmatch(version):
+            raise VerifyError(f"{label} python has {version!r}, which is not a version of the form 3.N")
+    minors = [int(version.removeprefix("3.")) for version in versions]
+    if minors != sorted(set(minors)):
+        raise VerifyError(f"{label} python versions must be in ascending order with each version once")
+    return requirement
 
 
 def verify_build(build: dict, files: dict, kind: PluginKind, config: dict, key: str, label: str, manifest_text: str) -> None:
@@ -381,6 +404,9 @@ def plugin_kind(config: dict) -> PluginKind:
         raise VerifyError(f"config {kind.entry_member} {entry_name!r} is not {kind.entry_rule}")
     if kind is NATIVE and "deployment" in config:
         raise VerifyError("config declares a 'deployment' beside 'executable'; a native plugin cannot deploy workloads")
+    if kind is DOTNET and "python" in config:
+        raise VerifyError("config declares 'python' beside 'dllAssetName'; only a native plugin can be written in Python")
+    python_requirement(config, "config")
     return kind
 
 

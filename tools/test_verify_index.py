@@ -1053,6 +1053,46 @@ def test_unreadable_description_is_an_entry_error(world, content):
     assert "linux-x64/reeve-native.json is not" in error and "unexpected" not in error
 
 
+@pytest.mark.parametrize("python", [
+    {"versions": ["3.9", "3.14", "3.15"]}, {"minimum": "3.13"}, {"minimum": "3.13", "later": "member"},
+])
+def test_plugin_in_python_passes(world, python):
+    world.add_native_plugin(world.native_config(python=python), native_files(python=python))
+    assert world.errors() == []
+
+
+@pytest.mark.parametrize("python", [
+    None, [], {}, {"versions": ["3.14"], "minimum": "3.14"}, {"versions": []}, {"versions": "3.14"},
+    {"versions": [f"3.{n}" for n in range(10, 19)]}, {"versions": ["3.15", "3.14"]}, {"versions": ["3.14", "3.14"]},
+    {"versions": [3]}, {"minimum": None}, {"minimum": "3"}, {"minimum": "3.014"}, {"minimum": "3.14.1"},
+    {"minimum": "4.0"}, {"minimum": "3.14\n"},
+])
+def test_malformed_python_refused(world, python):
+    world.add_native_plugin(world.native_config(python=python), native_files(python=python))
+    error = only_error(world)
+    assert "config python" in error and "unexpected" not in error
+
+
+@pytest.mark.parametrize("described", [{}, {"python": {"minimum": "3.14"}}, {"python": {"versions": ["3.13"]}}])
+def test_description_with_another_python_than_the_manifest_refused(world, described):
+    python = {"minimum": "3.13"}
+    files = {**native_files(python=python), **native_files("linux-arm64", **described)}
+    world.add_native_plugin(world.native_config(python=python), files)
+    assert "linux-arm64/reeve-native.json python" in only_error(world)
+
+
+def test_description_with_a_python_the_manifest_does_not_name_refused(world):
+    world.add_native_plugin(files=native_files("linux-x64", "linux-arm64", python={"minimum": "3.13"}))
+    assert "linux-x64/reeve-native.json python" in only_error(world)
+
+
+def test_python_in_a_dotnet_plugin_refused(world):
+    config = world.plugin_config()
+    config["python"] = {"minimum": "3.13"}
+    world.add_plugin(config)
+    assert "'python' beside 'dllAssetName'" in only_error(world)
+
+
 def test_native_description_in_a_dotnet_build_refused(world):
     world.add_plugin(files={"net11.0/p.dll": DLL, "net11.0/reeve-native.json": b"{}"})
     assert "reeve-native.json" in only_error(world)
