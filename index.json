@@ -273,9 +273,9 @@
       "type": "plugin",
       "id": "webostv",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-python-plugins/webostv:1.0.0",
-      "version": "1.0.0",
-      "digest": "sha256:6956354cae8ef852f67aab4cb4f9be337d03caeb8e8e0492a668de31476e5d78"
+      "ref": "ghcr.io/reeve-iot/reeve-python-plugins/webostv:1.0.1",
+      "version": "1.0.1",
+      "digest": "sha256:0e3d760525ffe4c23037e637c63f0c6f81ab8ea15bb0ef70365da572ba8d2258"
     },
     {
       "type": "plugin",
