@@ -71,6 +71,14 @@
     },
     {
       "type": "plugin",
+      "id": "blebox",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-python-plugins/blebox:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:9fd040e5b85dca56e34cbc681d1e85cf060bf77dd29da15a7a8093fd55242a6b"
+    },
+    {
+      "type": "plugin",
       "id": "bluetooth",
       "source": "oci",
       "ref": "ghcr.io/reeve-iot/reeve-plugin-bt:1.6.0",
@@ -143,11 +151,35 @@
     },
     {
       "type": "plugin",
+      "id": "fritzbox",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-python-plugins/fritzbox:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:5470dcc0942a6a6fa02acce8aa2ef2ecfc0a305b6fed6dfae4d9ba8196b6248c"
+    },
+    {
+      "type": "plugin",
       "id": "ha-mqtt-discovery",
       "source": "oci",
       "ref": "ghcr.io/reeve-iot/reeve-common-plugins/ha-mqtt-discovery:1.6.0",
       "version": "1.6.0",
       "digest": "sha256:906a763f70f8f38f5da33d2f402a9baeab625c472c7ed539dca0a0116637eb5f"
+    },
+    {
+      "type": "plugin",
+      "id": "homewizard",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-python-plugins/homewizard:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:88569713d9e1c991cc2f49ff13fda197b64a056cd92c4159cf01ebab11af5e95"
+    },
+    {
+      "type": "plugin",
+      "id": "hue",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-python-plugins/hue:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:9e7c40af985e33e98da41c6c993ed5a6659736df3031482797a6736e4d3bade9"
     },
     {
       "type": "plugin",
@@ -199,11 +231,27 @@
     },
     {
       "type": "plugin",
+      "id": "shelly",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-python-plugins/shelly:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:c5487af0cffb35401a2cd8a1fbdc506824f807b131a50dc25c973b848ab94c8d"
+    },
+    {
+      "type": "plugin",
       "id": "sonoff",
       "source": "oci",
       "ref": "ghcr.io/reeve-iot/reeve-plugin-sonoff:1.0.1",
       "version": "1.0.1",
       "digest": "sha256:6a316688b05bde6dabe18e6c186e56bd879c98e98250484d4634f34d7d95d4da"
+    },
+    {
+      "type": "plugin",
+      "id": "synology-dsm",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-python-plugins/synology-dsm:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:f82af449770036256174de0b5857a68ecf5735279eac1b06daf61dd574df6a96"
     },
     {
       "type": "plugin",
@@ -220,6 +268,30 @@
       "ref": "ghcr.io/reeve-iot/reeve-plugin-virtual-devices:1.5.0",
       "version": "1.5.0",
       "digest": "sha256:a2c878f5adb644df19e934ea5a4eb09d456750a536074f438a15a235393545d4"
+    },
+    {
+      "type": "plugin",
+      "id": "webostv",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-python-plugins/webostv:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:6956354cae8ef852f67aab4cb4f9be337d03caeb8e8e0492a668de31476e5d78"
+    },
+    {
+      "type": "plugin",
+      "id": "wiz",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-python-plugins/wiz:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:0d4e8687365378e1acd4acdb3afaf81e43b479aeb7cb6ca1eb26f0060e1593d3"
+    },
+    {
+      "type": "plugin",
+      "id": "wled",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-python-plugins/wled:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:2a42c04bea3e2c674cc2fb356241f8bca8b4b90ef8cdb43a039aa91c43a30aa9"
     },
     {
       "type": "plugin",

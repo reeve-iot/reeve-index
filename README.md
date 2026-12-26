@@ -23,8 +23,9 @@ reads the blueprint catalogue from.
   [reeve-plugin-discovery-host](https://github.com/reeve-iot/reeve-plugin-discovery-host),
   [reeve-plugin-matter](https://github.com/reeve-iot/reeve-plugin-matter),
   [reeve-plugin-sonoff](https://github.com/reeve-iot/reeve-plugin-sonoff),
-  [reeve-plugin-virtual-devices](https://github.com/reeve-iot/reeve-plugin-virtual-devices) and
-  [reeve-common-plugins](https://github.com/reeve-iot/reeve-common-plugins).
+  [reeve-plugin-virtual-devices](https://github.com/reeve-iot/reeve-plugin-virtual-devices),
+  [reeve-common-plugins](https://github.com/reeve-iot/reeve-common-plugins) and
+  [reeve-python-plugins](https://github.com/reeve-iot/reeve-python-plugins).
 - Widgets from [reeve-widgets](https://github.com/reeve-iot/reeve-widgets).
 - Blueprints from [reeve-blueprints](https://github.com/reeve-iot/reeve-blueprints).
 
