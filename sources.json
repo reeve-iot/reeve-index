@@ -6,6 +6,10 @@
   },
   "plugins": [
     {
+      "id": "blebox",
+      "repository": "ghcr.io/reeve-iot/reeve-python-plugins/blebox"
+    },
+    {
       "id": "bluetooth",
       "repository": "ghcr.io/reeve-iot/reeve-plugin-bt"
     },
@@ -42,8 +46,20 @@
       "repository": "ghcr.io/reeve-iot/reeve-common-plugins/frigate-events"
     },
     {
+      "id": "fritzbox",
+      "repository": "ghcr.io/reeve-iot/reeve-python-plugins/fritzbox"
+    },
+    {
       "id": "ha-mqtt-discovery",
       "repository": "ghcr.io/reeve-iot/reeve-common-plugins/ha-mqtt-discovery"
+    },
+    {
+      "id": "homewizard",
+      "repository": "ghcr.io/reeve-iot/reeve-python-plugins/homewizard"
+    },
+    {
+      "id": "hue",
+      "repository": "ghcr.io/reeve-iot/reeve-python-plugins/hue"
     },
     {
       "id": "matter",
@@ -70,8 +86,16 @@
       "repository": "ghcr.io/reeve-iot/reeve-common-plugins/rtsp-camera"
     },
     {
+      "id": "shelly",
+      "repository": "ghcr.io/reeve-iot/reeve-python-plugins/shelly"
+    },
+    {
       "id": "sonoff",
       "repository": "ghcr.io/reeve-iot/reeve-plugin-sonoff"
+    },
+    {
+      "id": "synology-dsm",
+      "repository": "ghcr.io/reeve-iot/reeve-python-plugins/synology-dsm"
     },
     {
       "id": "unifi",
@@ -80,6 +104,18 @@
     {
       "id": "virtual-devices",
       "repository": "ghcr.io/reeve-iot/reeve-plugin-virtual-devices"
+    },
+    {
+      "id": "webostv",
+      "repository": "ghcr.io/reeve-iot/reeve-python-plugins/webostv"
+    },
+    {
+      "id": "wiz",
+      "repository": "ghcr.io/reeve-iot/reeve-python-plugins/wiz"
+    },
+    {
+      "id": "wled",
+      "repository": "ghcr.io/reeve-iot/reeve-python-plugins/wled"
     },
     {
       "id": "zigbee2mqtt",
