@@ -8,12 +8,111 @@
   "entries": [
     {
       "type": "blueprint",
-      "id": "close-cover",
+      "id": "appliance-finished",
       "source": "raw",
       "repo": "https://github.com/reeve-iot/reeve-blueprints",
       "ref": "main",
       "version": "1.0.0",
-      "digest": "sha256:a5cc127400fd6e54fcb8e5744fa9a3ad2c7cbc7c324e4c4aa275bc4c0acad325"
+      "digest": "sha256:b2020f598f49f0c95440ba3d7a045e53c7abc79e9d48e7a756003f608b276d07"
+    },
+    {
+      "type": "blueprint",
+      "id": "camera-detection-photo",
+      "source": "raw",
+      "repo": "https://github.com/reeve-iot/reeve-blueprints",
+      "ref": "main",
+      "version": "1.0.0",
+      "digest": "sha256:07b325fd3796ba4f291de995bc927681ca69fa6ff41181ac225d1f47e0a38c87"
+    },
+    {
+      "type": "blueprint",
+      "id": "climate-off-while-open",
+      "source": "raw",
+      "repo": "https://github.com/reeve-iot/reeve-blueprints",
+      "ref": "main",
+      "version": "1.0.0",
+      "digest": "sha256:92d9ead29f352fce04a9be8260356184fc951a74b91c3bc18efa5d08e99cb1ae"
+    },
+    {
+      "type": "blueprint",
+      "id": "close-cover",
+      "source": "raw",
+      "repo": "https://github.com/reeve-iot/reeve-blueprints",
+      "ref": "main",
+      "version": "1.1.0",
+      "digest": "sha256:dc586bf69224042f4c20393be2e093affea7374e7539149a1b2f4e6a744dbf19"
+    },
+    {
+      "type": "blueprint",
+      "id": "heating-schedule",
+      "source": "raw",
+      "repo": "https://github.com/reeve-iot/reeve-blueprints",
+      "ref": "main",
+      "version": "1.0.0",
+      "digest": "sha256:eb0448aa9e32c04d9f7cb3ca87aa4f18adb7c4eccda682deb04c6de14a75f52b"
+    },
+    {
+      "type": "blueprint",
+      "id": "humidity-fan",
+      "source": "raw",
+      "repo": "https://github.com/reeve-iot/reeve-blueprints",
+      "ref": "main",
+      "version": "1.0.0",
+      "digest": "sha256:0a7f3cdf2a6e025c235d629e37910ee693ddf4fd694d08fbe2000052b4784a88"
+    },
+    {
+      "type": "blueprint",
+      "id": "left-open-alert",
+      "source": "raw",
+      "repo": "https://github.com/reeve-iot/reeve-blueprints",
+      "ref": "main",
+      "version": "1.0.0",
+      "digest": "sha256:8fce2075aaab8868162d0fd3cc80271c104f1f109ce04a49a3d6abe5c446a123"
+    },
+    {
+      "type": "blueprint",
+      "id": "motion-light",
+      "source": "raw",
+      "repo": "https://github.com/reeve-iot/reeve-blueprints",
+      "ref": "main",
+      "version": "1.0.0",
+      "digest": "sha256:667ebe6ca55ed30544bfbaf4808fc028157fc644e4e1e38802935a98a8e9f019"
+    },
+    {
+      "type": "blueprint",
+      "id": "motion-light-when-dark",
+      "source": "raw",
+      "repo": "https://github.com/reeve-iot/reeve-blueprints",
+      "ref": "main",
+      "version": "1.0.0",
+      "digest": "sha256:275d56803e8e1206f2504272d7ad4be8e05a335ce4930c0b95e220418c6097db"
+    },
+    {
+      "type": "blueprint",
+      "id": "notify-reading",
+      "source": "raw",
+      "repo": "https://github.com/reeve-iot/reeve-blueprints",
+      "ref": "main",
+      "version": "1.0.0",
+      "digest": "sha256:9a1ae73b72d4b2546925e57a425292b05a38cdd071adefe5cb7eec31255f9b62"
+    },
+    {
+      "type": "blueprint",
+      "id": "notify-state",
+      "source": "raw",
+      "repo": "https://github.com/reeve-iot/reeve-blueprints",
+      "ref": "main",
+      "version": "1.0.0",
+      "digest": "sha256:a0435d7c90a886d79cc2fb5cb104f41662151ab6ef9e738df3e18fd90d55bd63"
+    },
+    {
+      "type": "blueprint",
+      "id": "remote-light-control",
+      "source": "raw",
+      "repo": "https://github.com/reeve-iot/reeve-blueprints",
+      "ref": "main",
+      "version": "1.0.0",
+      "digest": "sha256:c9f144b270d4800f480ce8e973ee2e942d3b4ecae1851b0f2d07f39669cebda0"
     },
     {
       "type": "blueprint",
@@ -21,8 +120,8 @@
       "source": "raw",
       "repo": "https://github.com/reeve-iot/reeve-blueprints",
       "ref": "main",
-      "version": "1.0.0",
-      "digest": "sha256:948d7edd1f3cab6e4a4bce973efc037ec02ac69fad6f06dbda9813db9352e868"
+      "version": "1.0.1",
+      "digest": "sha256:7ca29a8d6f7a85eba65150d856718f489a9278a1be440a6e22161cf7afd53c03"
     },
     {
       "type": "blueprint",
@@ -30,8 +129,8 @@
       "source": "raw",
       "repo": "https://github.com/reeve-iot/reeve-blueprints",
       "ref": "main",
-      "version": "1.0.0",
-      "digest": "sha256:b023c9c6fadc17ae04ef5528968623118faae75fc7d1f42f788c67084a3f9f62"
+      "version": "1.0.1",
+      "digest": "sha256:420af982f6dec95cb97e1c5b89cbdac1f746a49da6c2cdba2b590607fda5079d"
     },
     {
       "type": "blueprint",
@@ -39,8 +138,8 @@
       "source": "raw",
       "repo": "https://github.com/reeve-iot/reeve-blueprints",
       "ref": "main",
-      "version": "1.0.0",
-      "digest": "sha256:0ee0e242809870738a88a292518e730fd1c68d11d7da94811a87a75c7e8f8de4"
+      "version": "1.0.1",
+      "digest": "sha256:cf3aea34597f3ca27fba7567e7d6eb3b887f2251e6d1e4e207e6c9d0dfe8a32d"
     },
     {
       "type": "blueprint",
@@ -48,8 +147,8 @@
       "source": "raw",
       "repo": "https://github.com/reeve-iot/reeve-blueprints",
       "ref": "main",
-      "version": "1.0.0",
-      "digest": "sha256:4c60c967ab21e4ccdd597320c5499be7be25a449ca254688e3a9ba508f97ca02"
+      "version": "1.0.1",
+      "digest": "sha256:94585fa341040989d2b6248032288db06994a42920b7cc7b5a656a653e107265"
     },
     {
       "type": "blueprint",
@@ -57,8 +156,8 @@
       "source": "raw",
       "repo": "https://github.com/reeve-iot/reeve-blueprints",
       "ref": "main",
-      "version": "1.0.0",
-      "digest": "sha256:5600976e610d97d5c36978fb8cb4e5e142e4f1c79c3a32ee4516241ba300d6fb"
+      "version": "1.0.1",
+      "digest": "sha256:2f4cf92a6d41163c771325f675c13bbc0ea26139b683d9a3eddf2e2e7b658dc8"
     },
     {
       "type": "blueprint",
@@ -66,8 +165,26 @@
       "source": "raw",
       "repo": "https://github.com/reeve-iot/reeve-blueprints",
       "ref": "main",
+      "version": "1.1.0",
+      "digest": "sha256:a33066a5ea0009865a50f6f08f4d6b8952c7ab3cb52c846774a37f713cfe9e73"
+    },
+    {
+      "type": "blueprint",
+      "id": "turn-off-after",
+      "source": "raw",
+      "repo": "https://github.com/reeve-iot/reeve-blueprints",
+      "ref": "main",
       "version": "1.0.0",
-      "digest": "sha256:35e3c3d56a4057ed1cbe041e725b8e5c66e60185184359c8bdf185eb54726de1"
+      "digest": "sha256:e03254a7a919a70a50cdb79f2dd11d1bb114aa34dfe0f776de19e3d1bd616134"
+    },
+    {
+      "type": "blueprint",
+      "id": "wake-up-light",
+      "source": "raw",
+      "repo": "https://github.com/reeve-iot/reeve-blueprints",
+      "ref": "main",
+      "version": "1.0.0",
+      "digest": "sha256:487ea505ebb81d136808e589592f4b33ced7971b3439099990aca361c4625fa5"
     },
     {
       "type": "plugin",
