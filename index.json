@@ -190,9 +190,9 @@
       "type": "plugin",
       "id": "apple-tv",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/apple-tv:1.7.0",
-      "version": "1.7.0",
-      "digest": "sha256:19c27ba908d795568be53f773e2271f797a4581e421a7c1d126b6519de7ee94f"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/apple-tv:1.7.1",
+      "version": "1.7.1",
+      "digest": "sha256:58977fe9cd54a64e43d4824848a78a86baefeb1785eff55f4949b3e5f4050c9c"
     },
     {
       "type": "plugin",
@@ -254,9 +254,9 @@
       "type": "plugin",
       "id": "denonavr",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/denonavr:1.7.0",
-      "version": "1.7.0",
-      "digest": "sha256:728c27889cd1fe857a41db22af5f423b158fa8eeb5c6b35d67c6fc158700b94b"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/denonavr:1.7.1",
+      "version": "1.7.1",
+      "digest": "sha256:19fdb771af18df14f799fa9fa8a9ccbe84d7f44d2a3cc2d1046df9fd21c9e67f"
     },
     {
       "type": "plugin",
@@ -406,9 +406,9 @@
       "type": "plugin",
       "id": "samsungtv",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/samsungtv:1.7.0",
-      "version": "1.7.0",
-      "digest": "sha256:334a142cf0d2494b81a160b959283a5b7b0e72fda1c72f9ed333b85176fe255f"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/samsungtv:1.7.1",
+      "version": "1.7.1",
+      "digest": "sha256:0d5559ae83a4356bbb0a404b0c3369dea09764ad20ae47219a9e184da279da8d"
     },
     {
       "type": "plugin",
@@ -430,9 +430,9 @@
       "type": "plugin",
       "id": "sonos",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/sonos:1.7.0",
-      "version": "1.7.0",
-      "digest": "sha256:477d0dcbcd1309615cfbf999213b10c7b1a7f43e818d1e3d51e014b10d83bd20"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/sonos:1.7.1",
+      "version": "1.7.1",
+      "digest": "sha256:91f1a13c4905ef8e136c93fb1618b14081d9e8e1dfcf39ad5f7e1195f93ff5af"
     },
     {
       "type": "plugin",
@@ -454,9 +454,9 @@
       "type": "plugin",
       "id": "unifi-protect",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/unifi-protect:1.7.0",
-      "version": "1.7.0",
-      "digest": "sha256:fb4c05825bd174c4f3a4e0423af1a017938fcc03171d3a2cff9e7131fcf8237f"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/unifi-protect:1.7.1",
+      "version": "1.7.1",
+      "digest": "sha256:1a1353103d62f823a348fd71c3e0121aaa7499228700c1d87bff57634ed7b289"
     },
     {
       "type": "plugin",
