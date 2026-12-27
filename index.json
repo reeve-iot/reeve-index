@@ -318,9 +318,9 @@
       "type": "plugin",
       "id": "homekit-controller",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/homekit-controller:1.7.0",
-      "version": "1.7.0",
-      "digest": "sha256:ff3d311fa99cec8a1160a1b3063e43c3e3424fed75cb7218d4758b394b6921eb"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/homekit-controller:1.7.1",
+      "version": "1.7.1",
+      "digest": "sha256:80a9279e91191d8a7c16defa0beacbd2244245bec3a84f0eaf6ea2d12cf7dca8"
     },
     {
       "type": "plugin",
