@@ -188,6 +188,22 @@
     },
     {
       "type": "plugin",
+      "id": "apple-tv",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/apple-tv:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:19c27ba908d795568be53f773e2271f797a4581e421a7c1d126b6519de7ee94f"
+    },
+    {
+      "type": "plugin",
+      "id": "bambu-lab",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/bambu-lab:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:fcd3a0acc87fe29e677e14dfb75cccc340d7ab3f17b668c8b18d8cf80599aedd"
+    },
+    {
+      "type": "plugin",
       "id": "blebox",
       "source": "oci",
       "ref": "ghcr.io/reeve-iot/reeve-python-plugins/blebox:1.0.0",
@@ -198,41 +214,57 @@
       "type": "plugin",
       "id": "bluetooth",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-plugin-bt:1.6.0",
-      "version": "1.6.0",
-      "digest": "sha256:0af77383842c290d1d61d9b0bb79827a8a7d199b79488853afd0e9f09d016cbd"
+      "ref": "ghcr.io/reeve-iot/reeve-plugin-bt:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:5543ca8f051927228c4ad6c9cc86916e805f08f16bdba47bc9dc5de3d2330e30"
     },
     {
       "type": "plugin",
       "id": "bluetooth-host",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-plugin-bt/bluetooth-host:1.6.0",
-      "version": "1.6.0",
-      "digest": "sha256:c9c064746aee776fcc04162d1e9312c59d54f3f53af14077f2256791a2d76b1a"
+      "ref": "ghcr.io/reeve-iot/reeve-plugin-bt/bluetooth-host:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:320763f78002d2562fd568137ab1059f4a378507321c7f5d29bf770d177122dd"
+    },
+    {
+      "type": "plugin",
+      "id": "broadlink",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/broadlink:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:e45e982cf249e55cbae7ab3f9176ff5532208e62e58d0a1f4b1c47e4c7eb7e7b"
     },
     {
       "type": "plugin",
       "id": "cast",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/cast:1.6.0",
-      "version": "1.6.0",
-      "digest": "sha256:cb3135adbd8c47f2025f4a8e5c8e7bfcf5c236508b923f9e71d53174970d9578"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/cast:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:54d95bbecac1f7933d3b97bae43f46831d568769030ef2f5cd76ca19a84b214a"
     },
     {
       "type": "plugin",
       "id": "csharp-script",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/csharp-script:1.6.0",
-      "version": "1.6.0",
-      "digest": "sha256:cf3d1363f82c23013f8a691356d99810f8b7c9d4a82a769d63e54eb9f9bd83c9"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/csharp-script:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:7f4791f73b3d64ca92dd8720972677eda72ea356e3bfc28354d52456d0ba47f4"
+    },
+    {
+      "type": "plugin",
+      "id": "denonavr",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/denonavr:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:728c27889cd1fe857a41db22af5f423b158fa8eeb5c6b35d67c6fc158700b94b"
     },
     {
       "type": "plugin",
       "id": "discord-webhook",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/discord-webhook:1.6.0",
-      "version": "1.6.0",
-      "digest": "sha256:6a5ff7a93e6cc200de1cc49ca987f86504d3faf32e7079360bb53db2a3ed2cdc"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/discord-webhook:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:8622ef745865a92fb36f3af6150b236c92d0012ff89f98b59d9abb36b8c58713"
     },
     {
       "type": "plugin",
@@ -246,25 +278,25 @@
       "type": "plugin",
       "id": "dlna",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/dlna:1.6.0",
-      "version": "1.6.0",
-      "digest": "sha256:9b0f3ad789b580578700955a51613f9782759e3582c396886a10da1185df0538"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/dlna:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:5ce5ca4c7b6962c2007bcb8d196db9c83566d12c9a41d60293dd3602a27ec3a8"
     },
     {
       "type": "plugin",
       "id": "esphome",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/esphome:1.6.0",
-      "version": "1.6.0",
-      "digest": "sha256:ee78a30d81ad4d8821bdf2bd29dc60267cb4368b95c8a8fbe0aa30ac52fc9536"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/esphome:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:56ae7d8f6583c206b51bac7f4aa33db078b3303945d9bd812da7d69064bf0fe0"
     },
     {
       "type": "plugin",
       "id": "frigate-events",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/frigate-events:1.6.0",
-      "version": "1.6.0",
-      "digest": "sha256:7909258fbbbad25fa1a6e50cfae3da10ad6eb890d0ce4dcb3bf07daeee68e4c6"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/frigate-events:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:09aba93debe5816533b6f73fda7a2f31f2570664b5f4a946a0fd93f74adccf3c"
     },
     {
       "type": "plugin",
@@ -278,9 +310,17 @@
       "type": "plugin",
       "id": "ha-mqtt-discovery",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/ha-mqtt-discovery:1.6.0",
-      "version": "1.6.0",
-      "digest": "sha256:906a763f70f8f38f5da33d2f402a9baeab625c472c7ed539dca0a0116637eb5f"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/ha-mqtt-discovery:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:40a0153bf19c8436971e8fa834f93970df84c8fa013909712de25489727d5a64"
+    },
+    {
+      "type": "plugin",
+      "id": "homekit-controller",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/homekit-controller:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:ff3d311fa99cec8a1160a1b3063e43c3e3424fed75cb7218d4758b394b6921eb"
     },
     {
       "type": "plugin",
@@ -308,43 +348,67 @@
     },
     {
       "type": "plugin",
+      "id": "meross",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/meross:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:5d626379cb72a74e56cf24a01e3121b72879f346690c2dab5924150493af49f6"
+    },
+    {
+      "type": "plugin",
       "id": "midea-ac",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/midea-ac:1.6.0",
-      "version": "1.6.0",
-      "digest": "sha256:b3d519f68052480c08815d5ce0a111f6116eb7875e3f848908169488a98b58ec"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/midea-ac:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:51e6dfdafc6f40f4ecd8a2a45cfc67d84f7288e781931c4d8355236a5ad72fbe"
     },
     {
       "type": "plugin",
       "id": "notifications",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/notifications:1.6.0",
-      "version": "1.6.0",
-      "digest": "sha256:493053d8c0e2d4d4a4d9c62bd94cc52cf98801ba56281355f2dda56b661ea3ec"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/notifications:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:30ad9c00d9543f0afcea9ed2660a138de9e7aa710bb85474fc45c14bbc1e857a"
     },
     {
       "type": "plugin",
       "id": "ntfy",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/ntfy:1.6.0",
-      "version": "1.6.0",
-      "digest": "sha256:1f312f722c6982c2e6916119016bcf77cec2362b85ae79f284b38195ab0264f2"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/ntfy:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:eb46e6899f2d8be7a740fa2113ec2e3f71ac0f640274c0005fca22ef32dba898"
     },
     {
       "type": "plugin",
       "id": "nut",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/nut:1.6.0",
-      "version": "1.6.0",
-      "digest": "sha256:ad202b0996a2e6bd66eba1778eab014699d394535b1d3bb55c697a97baeaefb1"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/nut:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:3b0ce3983411e07bdae1b4353f678651bbea0c5ceeab4f83b10cd009bc136b20"
+    },
+    {
+      "type": "plugin",
+      "id": "reolink",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/reolink:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:f18731a47d0723757cbd412524e3bbae9b7410907447575d9157cb0960e0ee8c"
     },
     {
       "type": "plugin",
       "id": "rtsp-camera",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/rtsp-camera:1.6.0",
-      "version": "1.6.0",
-      "digest": "sha256:7ca07254ea1ab6a78bf1aefa1dcf73667ba11729ba963acd36b47423de2e5828"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/rtsp-camera:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:960da62db77bb2b1a4b847fa1d9584f461ad497a8539cbef7553df76b7ae0dca"
+    },
+    {
+      "type": "plugin",
+      "id": "samsungtv",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/samsungtv:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:334a142cf0d2494b81a160b959283a5b7b0e72fda1c72f9ed333b85176fe255f"
     },
     {
       "type": "plugin",
@@ -364,6 +428,14 @@
     },
     {
       "type": "plugin",
+      "id": "sonos",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/sonos:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:477d0dcbcd1309615cfbf999213b10c7b1a7f43e818d1e3d51e014b10d83bd20"
+    },
+    {
+      "type": "plugin",
       "id": "synology-dsm",
       "source": "oci",
       "ref": "ghcr.io/reeve-iot/reeve-python-plugins/synology-dsm:1.0.0",
@@ -374,9 +446,17 @@
       "type": "plugin",
       "id": "unifi",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/unifi:1.6.0",
-      "version": "1.6.0",
-      "digest": "sha256:3d9f4ed32076bf8ca16e908059ed949139cede4418b634ec86450052c46f1fba"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/unifi:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:6be66b58f5e8b342dc17f1215d2026fc6dd943836d30777d3a3e804f983ed7da"
+    },
+    {
+      "type": "plugin",
+      "id": "unifi-protect",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/unifi-protect:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:fb4c05825bd174c4f3a4e0423af1a017938fcc03171d3a2cff9e7131fcf8237f"
     },
     {
       "type": "plugin",
@@ -414,9 +494,17 @@
       "type": "plugin",
       "id": "zigbee2mqtt",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/zigbee2mqtt:1.6.0",
-      "version": "1.6.0",
-      "digest": "sha256:084a07dd8d8f49f3e449a048eab7253258dda8023c2032e0e45bd11729fc11bd"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/zigbee2mqtt:1.7.0",
+      "version": "1.7.0",
+      "digest": "sha256:059c98991e56267ae4b298937662848ac210c68ef3938f9a484d21e592e24bc1"
+    },
+    {
+      "type": "plugin",
+      "id": "zwave",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-plugin-z-wave:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:998d7a49382a03f01e5d31f7a963c75ab6eba800ed5e2a472cbc9366f384c2b0"
     },
     {
       "type": "widget",
