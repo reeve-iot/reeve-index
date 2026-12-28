@@ -556,6 +556,14 @@
     },
     {
       "type": "plugin",
+      "id": "zha",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-plugin-zha:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:a5c700577c3e5c653d234c42145799f0db11bad5d9e2f785b671048ab42c4bd2"
+    },
+    {
+      "type": "plugin",
       "id": "zigbee2mqtt",
       "source": "oci",
       "ref": "ghcr.io/reeve-iot/reeve-common-plugins/zigbee2mqtt:1.8.0",
