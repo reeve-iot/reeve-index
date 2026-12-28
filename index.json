@@ -199,9 +199,9 @@
       "type": "plugin",
       "id": "androidtv-remote",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/androidtv-remote:1.0.0",
-      "version": "1.0.0",
-      "digest": "sha256:463e8ce39d145df8a1882118d7409abc80989e83dcf571dbc4fc3988083a53c0"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/androidtv-remote:1.0.1",
+      "version": "1.0.1",
+      "digest": "sha256:f881c19bbdea74b547fc837b14c70f4c69ec9f1ae3c552d8bd45e3733b1fcec6"
     },
     {
       "type": "plugin",
@@ -295,9 +295,9 @@
       "type": "plugin",
       "id": "dlna",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/dlna:1.7.1",
-      "version": "1.7.1",
-      "digest": "sha256:af259ff3da3af1fc9b44094c36b06e285ae2d340c79898a80abda59608b97442"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/dlna:1.7.2",
+      "version": "1.7.2",
+      "digest": "sha256:18135972a8be870c293faab7e358479b1db84dddb68b1749cf69b0c7cee6a6c5"
     },
     {
       "type": "plugin",
@@ -335,9 +335,9 @@
       "type": "plugin",
       "id": "home-connect",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/home-connect:1.0.0",
-      "version": "1.0.0",
-      "digest": "sha256:b38769f49f6a00f2c323e5c8a49bb72455b7f3e186fa1996f0c2999324987252"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/home-connect:1.0.1",
+      "version": "1.0.1",
+      "digest": "sha256:eab0574ff348e16af37d9e4ff43ddc7e98cf8f4e1fbd51ce8c69eb62a1fdf7c7"
     },
     {
       "type": "plugin",
