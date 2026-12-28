@@ -318,9 +318,9 @@
       "type": "plugin",
       "id": "ha-mqtt-discovery",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/ha-mqtt-discovery:1.8.0",
-      "version": "1.8.0",
-      "digest": "sha256:719553500f69116b2128537b97f32e54428fb79278279e373fa64be6f03047bb"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/ha-mqtt-discovery:1.8.1",
+      "version": "1.8.1",
+      "digest": "sha256:a6020390b5b6fcd70ab49f151424a42a957aa4ca436cfc407848ee6a28e9ec94"
     },
     {
       "type": "plugin",
@@ -566,9 +566,9 @@
       "type": "plugin",
       "id": "zigbee2mqtt",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/zigbee2mqtt:1.8.0",
-      "version": "1.8.0",
-      "digest": "sha256:85a9a735cde04827f8b989ec1e0f0c29a091e7ea1891c0479d5f8528967da97a"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/zigbee2mqtt:1.8.1",
+      "version": "1.8.1",
+      "digest": "sha256:c8314f9d9658c71d35001d8bb48020e15718774dc8c9cd0149d6b675acba61ba"
     },
     {
       "type": "plugin",
