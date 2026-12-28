@@ -188,6 +188,14 @@
     },
     {
       "type": "plugin",
+      "id": "androidtv-remote",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/androidtv-remote:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:463e8ce39d145df8a1882118d7409abc80989e83dcf571dbc4fc3988083a53c0"
+    },
+    {
+      "type": "plugin",
       "id": "apple-tv",
       "source": "oci",
       "ref": "ghcr.io/reeve-iot/reeve-common-plugins/apple-tv:1.7.1",
@@ -238,9 +246,9 @@
       "type": "plugin",
       "id": "cast",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/cast:1.7.0",
-      "version": "1.7.0",
-      "digest": "sha256:54d95bbecac1f7933d3b97bae43f46831d568769030ef2f5cd76ca19a84b214a"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/cast:1.7.1",
+      "version": "1.7.1",
+      "digest": "sha256:2d98be3ca39716e779734cb65a3fda8f396376e75e684ca38a65eec417416007"
     },
     {
       "type": "plugin",
@@ -254,9 +262,9 @@
       "type": "plugin",
       "id": "denonavr",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/denonavr:1.7.1",
-      "version": "1.7.1",
-      "digest": "sha256:19fdb771af18df14f799fa9fa8a9ccbe84d7f44d2a3cc2d1046df9fd21c9e67f"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/denonavr:1.7.2",
+      "version": "1.7.2",
+      "digest": "sha256:3eb5a8d64fe889fb25fdc0af4bb5d5e2011dd2f6657f1df94e6113e9ed043777"
     },
     {
       "type": "plugin",
@@ -278,9 +286,9 @@
       "type": "plugin",
       "id": "dlna",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/dlna:1.7.0",
-      "version": "1.7.0",
-      "digest": "sha256:5ce5ca4c7b6962c2007bcb8d196db9c83566d12c9a41d60293dd3602a27ec3a8"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/dlna:1.7.1",
+      "version": "1.7.1",
+      "digest": "sha256:af259ff3da3af1fc9b44094c36b06e285ae2d340c79898a80abda59608b97442"
     },
     {
       "type": "plugin",
@@ -316,6 +324,14 @@
     },
     {
       "type": "plugin",
+      "id": "home-connect",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/home-connect:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:b38769f49f6a00f2c323e5c8a49bb72455b7f3e186fa1996f0c2999324987252"
+    },
+    {
+      "type": "plugin",
       "id": "homekit-controller",
       "source": "oci",
       "ref": "ghcr.io/reeve-iot/reeve-common-plugins/homekit-controller:1.7.1",
@@ -337,6 +353,14 @@
       "ref": "ghcr.io/reeve-iot/reeve-python-plugins/hue:1.0.0",
       "version": "1.0.0",
       "digest": "sha256:9e7c40af985e33e98da41c6c993ed5a6659736df3031482797a6736e4d3bade9"
+    },
+    {
+      "type": "plugin",
+      "id": "lg-thinq",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/lg-thinq:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:34e741b553445cb39ee10fc78d0e6f5f6a0a5af2a0a686d08bb02c68e0ab3f93"
     },
     {
       "type": "plugin",
@@ -396,6 +420,14 @@
     },
     {
       "type": "plugin",
+      "id": "roborock",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-python-plugins/roborock:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:08a650a8dde0f7a31cae4fe7b79f7f5d7f3edf1c187e77b877078de958c37e80"
+    },
+    {
+      "type": "plugin",
       "id": "rtsp-camera",
       "source": "oci",
       "ref": "ghcr.io/reeve-iot/reeve-common-plugins/rtsp-camera:1.7.0",
@@ -430,9 +462,9 @@
       "type": "plugin",
       "id": "sonos",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/sonos:1.7.1",
-      "version": "1.7.1",
-      "digest": "sha256:91f1a13c4905ef8e136c93fb1618b14081d9e8e1dfcf39ad5f7e1195f93ff5af"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/sonos:1.7.2",
+      "version": "1.7.2",
+      "digest": "sha256:31b39726f2205e08acb8ecf84c17f21eb777e8ead7695997fc996aa39f538248"
     },
     {
       "type": "plugin",
