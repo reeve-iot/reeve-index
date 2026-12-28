@@ -374,9 +374,9 @@
       "type": "plugin",
       "id": "matter",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-plugin-matter:2.9.0",
-      "version": "2.9.0",
-      "digest": "sha256:dc90b9fd98ad83aabe0ec0494a2eaea2cd986545019b4e3e4e2172a0281042e6"
+      "ref": "ghcr.io/reeve-iot/reeve-plugin-matter:2.9.1",
+      "version": "2.9.1",
+      "digest": "sha256:a8ae31ea55058169ad5c571d8ce3757b6f50c45df8653b4ad7b0d44a91636f2a"
     },
     {
       "type": "plugin",
@@ -446,9 +446,9 @@
       "type": "plugin",
       "id": "rtsp-camera",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/rtsp-camera:1.7.0",
-      "version": "1.7.0",
-      "digest": "sha256:960da62db77bb2b1a4b847fa1d9584f461ad497a8539cbef7553df76b7ae0dca"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/rtsp-camera:1.7.2",
+      "version": "1.7.2",
+      "digest": "sha256:1c1d8b318597cf5278585c96d225989062ea95f3dba0fc895b9d186bfa396bcb"
     },
     {
       "type": "plugin",
