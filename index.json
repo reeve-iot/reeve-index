@@ -44,6 +44,15 @@
     },
     {
       "type": "blueprint",
+      "id": "dial-light-control",
+      "source": "raw",
+      "repo": "https://github.com/reeve-iot/reeve-blueprints",
+      "ref": "main",
+      "version": "1.0.0",
+      "digest": "sha256:6ec8944526b9e6850aa4c784b5adeff310584ec7067d7a0bbf4f07327a2796dd"
+    },
+    {
+      "type": "blueprint",
       "id": "heating-schedule",
       "source": "raw",
       "repo": "https://github.com/reeve-iot/reeve-blueprints",
@@ -366,9 +375,9 @@
       "type": "plugin",
       "id": "matter",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-plugin-matter:2.8.0",
-      "version": "2.8.0",
-      "digest": "sha256:9de5fce5d9604cc0952aad3c04fcd4bf9fc67fc335d0d7bba6212adcfb7589d6"
+      "ref": "ghcr.io/reeve-iot/reeve-plugin-matter:2.9.0",
+      "version": "2.9.0",
+      "digest": "sha256:dc90b9fd98ad83aabe0ec0494a2eaea2cd986545019b4e3e4e2172a0281042e6"
     },
     {
       "type": "plugin",
