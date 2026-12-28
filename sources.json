@@ -118,6 +118,10 @@
       "repository": "ghcr.io/reeve-iot/reeve-common-plugins/nut"
     },
     {
+      "id": "onvif",
+      "repository": "ghcr.io/reeve-iot/reeve-common-plugins/onvif"
+    },
+    {
       "id": "reolink",
       "repository": "ghcr.io/reeve-iot/reeve-common-plugins/reolink"
     },
