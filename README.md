@@ -27,6 +27,7 @@ reads the blueprint catalogue from.
   [reeve-plugin-tapo](https://github.com/reeve-iot/reeve-plugin-tapo),
   [reeve-plugin-tuya](https://github.com/reeve-iot/reeve-plugin-tuya),
   [reeve-plugin-virtual-devices](https://github.com/reeve-iot/reeve-plugin-virtual-devices),
+  [reeve-plugin-zha](https://github.com/reeve-iot/reeve-plugin-zha),
   [reeve-common-plugins](https://github.com/reeve-iot/reeve-common-plugins) and
   [reeve-python-plugins](https://github.com/reeve-iot/reeve-python-plugins).
 - Widgets from [reeve-widgets](https://github.com/reeve-iot/reeve-widgets).
