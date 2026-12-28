@@ -6,6 +6,10 @@
   },
   "plugins": [
     {
+      "id": "androidtv-remote",
+      "repository": "ghcr.io/reeve-iot/reeve-common-plugins/androidtv-remote"
+    },
+    {
       "id": "apple-tv",
       "repository": "ghcr.io/reeve-iot/reeve-common-plugins/apple-tv"
     },
@@ -70,6 +74,10 @@
       "repository": "ghcr.io/reeve-iot/reeve-common-plugins/ha-mqtt-discovery"
     },
     {
+      "id": "home-connect",
+      "repository": "ghcr.io/reeve-iot/reeve-common-plugins/home-connect"
+    },
+    {
       "id": "homekit-controller",
       "repository": "ghcr.io/reeve-iot/reeve-common-plugins/homekit-controller"
     },
@@ -80,6 +88,10 @@
     {
       "id": "hue",
       "repository": "ghcr.io/reeve-iot/reeve-python-plugins/hue"
+    },
+    {
+      "id": "lg-thinq",
+      "repository": "ghcr.io/reeve-iot/reeve-common-plugins/lg-thinq"
     },
     {
       "id": "matter",
@@ -108,6 +120,10 @@
     {
       "id": "reolink",
       "repository": "ghcr.io/reeve-iot/reeve-common-plugins/reolink"
+    },
+    {
+      "id": "roborock",
+      "repository": "ghcr.io/reeve-iot/reeve-python-plugins/roborock"
     },
     {
       "id": "rtsp-camera",
