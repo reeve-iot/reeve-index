@@ -90,6 +90,10 @@
       "repository": "ghcr.io/reeve-iot/reeve-python-plugins/hue"
     },
     {
+      "id": "kasa",
+      "repository": "ghcr.io/reeve-iot/reeve-plugin-kasa"
+    },
+    {
       "id": "lg-thinq",
       "repository": "ghcr.io/reeve-iot/reeve-common-plugins/lg-thinq"
     },
@@ -152,6 +156,10 @@
     {
       "id": "synology-dsm",
       "repository": "ghcr.io/reeve-iot/reeve-python-plugins/synology-dsm"
+    },
+    {
+      "id": "tapo",
+      "repository": "ghcr.io/reeve-iot/reeve-plugin-tapo"
     },
     {
       "id": "unifi",

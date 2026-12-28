@@ -198,9 +198,9 @@
       "type": "plugin",
       "id": "apple-tv",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/apple-tv:1.7.1",
-      "version": "1.7.1",
-      "digest": "sha256:58977fe9cd54a64e43d4824848a78a86baefeb1785eff55f4949b3e5f4050c9c"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/apple-tv:1.7.3",
+      "version": "1.7.3",
+      "digest": "sha256:38c13916b890648d547cba93cb9cdb3e04960c1c00d6424123bcad9595de4ed1"
     },
     {
       "type": "plugin",
@@ -334,9 +334,9 @@
       "type": "plugin",
       "id": "homekit-controller",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/homekit-controller:1.7.1",
-      "version": "1.7.1",
-      "digest": "sha256:80a9279e91191d8a7c16defa0beacbd2244245bec3a84f0eaf6ea2d12cf7dca8"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/homekit-controller:1.8.1",
+      "version": "1.8.1",
+      "digest": "sha256:5bcd9eec0a1d94500004702082da47dd7023f88fb010775fce428872655eca27"
     },
     {
       "type": "plugin",
@@ -356,11 +356,19 @@
     },
     {
       "type": "plugin",
+      "id": "kasa",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-plugin-kasa:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:bd5b21ff263ecab7b7db24b642cf08621f4d456c9e704ab7d6c516e808be9028"
+    },
+    {
+      "type": "plugin",
       "id": "lg-thinq",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/lg-thinq:1.0.0",
-      "version": "1.0.0",
-      "digest": "sha256:34e741b553445cb39ee10fc78d0e6f5f6a0a5af2a0a686d08bb02c68e0ab3f93"
+      "ref": "ghcr.io/reeve-iot/reeve-common-plugins/lg-thinq:1.1.1",
+      "version": "1.1.1",
+      "digest": "sha256:326398ede9c6872dcec344407a3a5376987474930fc0b5829bec32eace1ce78a"
     },
     {
       "type": "plugin",
@@ -481,6 +489,14 @@
       "ref": "ghcr.io/reeve-iot/reeve-python-plugins/synology-dsm:1.0.0",
       "version": "1.0.0",
       "digest": "sha256:f82af449770036256174de0b5857a68ecf5735279eac1b06daf61dd574df6a96"
+    },
+    {
+      "type": "plugin",
+      "id": "tapo",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-plugin-tapo:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:d5166b8e409a966a4503f4e335b62df220da446a66da66b2fbcb52328d64ee33"
     },
     {
       "type": "plugin",
