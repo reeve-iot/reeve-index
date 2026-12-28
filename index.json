@@ -500,6 +500,14 @@
     },
     {
       "type": "plugin",
+      "id": "tuya",
+      "source": "oci",
+      "ref": "ghcr.io/reeve-iot/reeve-plugin-tuya:1.0.0",
+      "version": "1.0.0",
+      "digest": "sha256:b16fad28808ed61a8ff972c4eaf531cd842494dfd7190a24b8ebcb6765273c89"
+    },
+    {
+      "type": "plugin",
       "id": "unifi",
       "source": "oci",
       "ref": "ghcr.io/reeve-iot/reeve-common-plugins/unifi:1.7.0",

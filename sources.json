@@ -162,6 +162,10 @@
       "repository": "ghcr.io/reeve-iot/reeve-plugin-tapo"
     },
     {
+      "id": "tuya",
+      "repository": "ghcr.io/reeve-iot/reeve-plugin-tuya"
+    },
+    {
       "id": "unifi",
       "repository": "ghcr.io/reeve-iot/reeve-common-plugins/unifi"
     },
