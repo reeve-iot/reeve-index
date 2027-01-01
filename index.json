@@ -582,49 +582,49 @@
       "type": "widget",
       "id": "climate-comfort",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-widgets/climate-comfort:1.0.0",
-      "version": "1.0.0",
-      "digest": "sha256:f95ebed2118f3eabb7d762c830bbbd6f95db9a423c3c00666007ae737d1c214a"
+      "ref": "ghcr.io/reeve-iot/reeve-widgets/climate-comfort:2.0.0",
+      "version": "2.0.0",
+      "digest": "sha256:64c80c2b20ca159602e2a5f9057f7c4ddbc40b83ba0b38c64c60b21dd272f245"
     },
     {
       "type": "widget",
       "id": "covers-blinds",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-widgets/covers-blinds:1.0.0",
-      "version": "1.0.0",
-      "digest": "sha256:4c3785a2a43c22813993f7e110b0ef3173fcfb98686bbe9ca442ace53bfbfd9f"
+      "ref": "ghcr.io/reeve-iot/reeve-widgets/covers-blinds:2.0.0",
+      "version": "2.0.0",
+      "digest": "sha256:68cf26447309f847a65b3844b0ef3a04b8c8f8134f26338d075dced1696ac30d"
     },
     {
       "type": "widget",
       "id": "energy-monitor",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-widgets/energy-monitor:1.0.0",
-      "version": "1.0.0",
-      "digest": "sha256:a467a78636c89a7604440b779f69c288658652223386fe8d63457c3d98b8c3c0"
+      "ref": "ghcr.io/reeve-iot/reeve-widgets/energy-monitor:2.0.0",
+      "version": "2.0.0",
+      "digest": "sha256:65f22449697859a555bdeed158915d5bd8fb03cc129869814cbd441ca00f19b0"
     },
     {
       "type": "widget",
       "id": "light-group",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-widgets/light-group:1.0.0",
-      "version": "1.0.0",
-      "digest": "sha256:164e339f6f79227f20b2604f57394ab64a54b8ff02a00d5789c28af33588a5fd"
+      "ref": "ghcr.io/reeve-iot/reeve-widgets/light-group:2.0.0",
+      "version": "2.0.0",
+      "digest": "sha256:7bae92b4cd047c30af07793e0f2a1c5a762ccb43bde7bffb8a8634a389dd1051"
     },
     {
       "type": "widget",
       "id": "media-remote",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-widgets/media-remote:1.0.0",
-      "version": "1.0.0",
-      "digest": "sha256:1ea13b67716a07d3b2c8dfd008653e5c3fc0496a804da1337988d71e4ec292f8"
+      "ref": "ghcr.io/reeve-iot/reeve-widgets/media-remote:2.0.0",
+      "version": "2.0.0",
+      "digest": "sha256:a592b510baed468fff22499b61bc62f37cfeb8ce87c1e235a438d85b0daf3d6d"
     },
     {
       "type": "widget",
       "id": "safety-board",
       "source": "oci",
-      "ref": "ghcr.io/reeve-iot/reeve-widgets/safety-board:1.0.0",
-      "version": "1.0.0",
-      "digest": "sha256:0513548d50ec01ed01a22b461a93f620b407cdf1dc897d8f3dbbc8a9cd0a9a66"
+      "ref": "ghcr.io/reeve-iot/reeve-widgets/safety-board:2.0.0",
+      "version": "2.0.0",
+      "digest": "sha256:0a1cbb6b775e18a362660ee22b7fe455f14404ed9aa12172a815631140621151"
     }
   ]
 }
